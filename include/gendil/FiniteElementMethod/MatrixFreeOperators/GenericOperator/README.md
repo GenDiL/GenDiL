@@ -12,7 +12,7 @@ coefficient inputs, and complete examples, start with the
 Given a form, context, and quadrature rule from that guide:
 
 ```cpp
-auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context, rules);
+auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context, rules);
 Vector x(op.InputSize()), y(op.OutputSize());
 x = 1.0;
 op(x, y); // Replace y with the evaluated residual.
@@ -25,8 +25,7 @@ prescribed data alive while using an operator.
 
 | API | Behavior |
 | --- | --- |
-| `MakeGenericOperator<Policy>(form, context, rules)` | Construct a matrix-free residual operator. |
-| `MakeWeakFormResidualOperator<Policy>(form, context, rules)` | Equivalent residual-oriented factory name. |
+| `MakeWeakFormResidualOperator<Policy>(form, context, rules)` | Construct a matrix-free residual operator. |
 | `MakePullbackGenericOperator<Policy>(form, context, rules)` | Equivalent underlying factory. |
 | `op.InputSize()`, `op.OutputSize()` | Required algebraic vector extents. |
 | `op(x, y)` | Evaluate a form with active inputs, replacing the entire output. |
@@ -60,7 +59,7 @@ struct Checks : OperatorChecks
    static constexpr bool local_facet_quadrature = true;
 };
 
-auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context, rules);
+auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context, rules);
 Checks checks;
 ValidateOperator(op, checks);
 op(x, y);
@@ -73,7 +72,7 @@ ValidateOperator(form, context, rules, checks);
 type selects checks at compile time; disabled checks are not instantiated, and
 the `checks` object need not be `constexpr`. Both validation overloads return
 `void`. A failed check prints a diagnostic and aborts, including in Release
-builds. The operator overload supports the three generic factories listed above.
+builds. The operator overload supports both factories listed above.
 
 Construction, evaluation, and assembly do not automatically run these checks.
 Validation is a separate host operation, including for GPU operators, and does

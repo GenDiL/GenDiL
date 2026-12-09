@@ -167,7 +167,7 @@ int TestDiffusionSymmetryOnly()
    );
 
    auto generic_diffusion_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          diffusion_wf,
          diffusion_wf_context,
          int_rules

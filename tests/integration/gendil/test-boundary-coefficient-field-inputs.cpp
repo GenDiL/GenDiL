@@ -290,17 +290,17 @@ int TestBoundaryCoefficientFieldInputs()
    static_assert(has_provenance(WReq::provenance, NamedFieldProvenance::CoefficientInput));
    static_assert(count_named_field_requirements_v<ValueAndGradientReqs, "w"> == 1);
 
-   auto value_op = MakeGenericOperator<KernelPolicy>(
+   auto value_op = MakeWeakFormResidualOperator<KernelPolicy>(
       value_form,
       wf_ctx,
       integration_rule);
 
-   auto gradient_op = MakeGenericOperator<KernelPolicy>(
+   auto gradient_op = MakeWeakFormResidualOperator<KernelPolicy>(
       gradient_form,
       wf_ctx,
       integration_rule);
 
-   auto value_and_gradient_op = MakeGenericOperator<KernelPolicy>(
+   auto value_and_gradient_op = MakeWeakFormResidualOperator<KernelPolicy>(
       value_and_gradient_form,
       wf_ctx,
       integration_rule);

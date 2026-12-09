@@ -357,7 +357,7 @@ int TestInteriorCoefficientFieldInputsH1()
       MakeFiniteElementField<"w_cg">(h1_space, w_view),
       MakeIntegrationDomain<"mesh">(mesh));
 
-   auto average_op = MakeGenericOperator<KernelPolicy>(
+   auto average_op = MakeWeakFormResidualOperator<KernelPolicy>(
       average_form,
       wf_ctx,
       integration_rule);

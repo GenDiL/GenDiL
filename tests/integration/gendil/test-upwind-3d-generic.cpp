@@ -192,7 +192,7 @@ int TestFacetOnlyXDirection()
    );
 
    auto generic_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          facet_only_wf,
          wf_context,
          integration_rule
@@ -327,7 +327,7 @@ int TestFullAdvectionXDirection()
    );
 
    auto generic_operator =
-      MakeGenericOperator<KernelPolicy>(wf, wf_context, integration_rule);
+      MakeWeakFormResidualOperator<KernelPolicy>(wf, wf_context, integration_rule);
 
    generic_operator(u_h, v_h_generic);
 

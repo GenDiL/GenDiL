@@ -177,7 +177,7 @@ int TestAdvection1D()
    );
 
    auto generic_advection_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          advection_dg_wf,
          advection_wf_context,
          integration_rule

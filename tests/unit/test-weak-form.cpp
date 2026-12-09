@@ -391,7 +391,7 @@ int main()
    
    using KernelPolicy = SerialKernelConfiguration;
    
-   auto mass_op = MakeGenericOperator<KernelPolicy>( mass_weak_form, mass_wf_context, integration_rule );
+   auto mass_op = MakeWeakFormResidualOperator<KernelPolicy>( mass_weak_form, mass_wf_context, integration_rule );
    
    mass_op(u_h, v_h);
 
@@ -458,7 +458,7 @@ int main()
          Cartesian1DMesh,
          Cartesian1DMesh>::Check(mesh, advection_domain_mesh)));
    
-   auto advection_op = MakeGenericOperator<KernelPolicy>( advection_dg_wf, advection_wf_context, integration_rule );
+   auto advection_op = MakeWeakFormResidualOperator<KernelPolicy>( advection_dg_wf, advection_wf_context, integration_rule );
 
    advection_op(u_h, v_h);
 

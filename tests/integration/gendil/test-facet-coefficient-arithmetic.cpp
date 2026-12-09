@@ -213,7 +213,7 @@ bool Check(const char* label, const Vector& actual, const Vector& expected)
 template<class Policy, class Form, class Context, class Rule>
 Vector Evaluate(const Form& form, const Context& context, const Rule& rule, const Vector& input)
 {
-   auto op = MakeGenericOperator<Policy>(form, context, rule);
+   auto op = MakeWeakFormResidualOperator<Policy>(form, context, rule);
    Vector output(input.Size());
    output = 0.0;
    op(input, output);

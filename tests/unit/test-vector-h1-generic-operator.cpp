@@ -146,7 +146,7 @@ bool TestVectorH1GenericOperatorCellMass()
 
    using KernelPolicy = SerialKernelConfiguration;
    auto mass_op =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );

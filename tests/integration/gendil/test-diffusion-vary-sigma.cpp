@@ -198,7 +198,7 @@ int TestDiffusionVarySigma(Real sigma, const char* sigma_name)
    );
 
    auto generic_diffusion_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          diffusion_wf,
          diffusion_wf_context,
          int_rules

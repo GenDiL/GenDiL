@@ -219,7 +219,7 @@ Vector ApplyNonconformingForm(
       MakeIntegrationDomain<"mesh">(partition));
    const auto rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<5, 5, 5>{});
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, context, rule);
    return Apply(op, input);
 }
@@ -428,7 +428,7 @@ bool TestH1NonconformingSmoke()
       MakeIntegrationDomain<"mesh">(product));
    const auto rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<5, 5, 5>{});
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, context, rule);
    Vector input(space.GetNumberOfFiniteElementDofs());
    input.WriteHostData();
@@ -481,7 +481,7 @@ bool TestVectorRawCOONonconformingValuesAndGradients()
             context,
             rule );
       const auto matrix_free =
-         MakeGenericOperator< SerialKernelConfiguration >(
+         MakeWeakFormResidualOperator< SerialKernelConfiguration >(
             form,
             context,
             rule );

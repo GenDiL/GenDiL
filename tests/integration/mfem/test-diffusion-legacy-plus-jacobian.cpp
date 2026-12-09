@@ -193,7 +193,7 @@ int TestLegacyPlusJacobian(int fp1, int fp2)
       MakeIntegrationDomain<"mesh">(mesh));
 
    auto generic_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          weak_form,
          weak_form_context,
          int_rules);

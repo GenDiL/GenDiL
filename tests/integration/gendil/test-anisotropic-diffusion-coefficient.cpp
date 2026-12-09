@@ -405,22 +405,22 @@ int TestAnisotropicDiffusionCoefficient()
          MakeIntegrationDomain<"mesh">(mesh));
 
    auto primal_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          primal_form,
          base_ctx,
          integration_rule);
    auto transpose_pullback_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          transpose_pullback_form,
          base_ctx,
          integration_rule);
    auto public_transpose_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          public_transpose_form,
          base_ctx,
          integration_rule);
    auto named_field_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          named_field_form,
          named_ctx,
          integration_rule);

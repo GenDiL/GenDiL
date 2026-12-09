@@ -63,9 +63,9 @@ int main()
       MakeTestField<"v">(space),
       MakeIntegrationDomain<"mesh">(mesh));
 
-   auto A = MakeGenericOperator<SerialKernelConfiguration>(
+   auto A = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       lhs(residual), context, rules);
-   auto load = MakeGenericOperator<SerialKernelConfiguration>(
+   auto load = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       rhs(residual), context, rules);
 
    Vector x(A.InputSize()), y(A.OutputSize()), b(load.OutputSize());
@@ -463,7 +463,7 @@ auto sipdg =
         -normal_derivative(u) * v - u * normal_derivative(v)
         + tau * u * v);
 
-auto sipdg_operator = MakeGenericOperator<SerialKernelConfiguration>(
+auto sipdg_operator = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
    sipdg, dg_context, rules);
 ```
 
@@ -520,7 +520,7 @@ A nonlinear residual can instead be evaluated directly:
 
 ```cpp
 auto nonlinear = integrate(cells, dot(grad(u), grad(v)) + u * u * u * v);
-auto residual_operator = MakeGenericOperator<SerialKernelConfiguration>(
+auto residual_operator = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
    nonlinear, context, rules);
 residual_operator(x, y);
 ```
@@ -531,7 +531,7 @@ See [form sums](sumformexpr.hpp) and [affine extraction](affinesplit.hpp).
 
 `transpose(a)` builds a weak form for the algebraic transpose of a real
 bilinear operator. It can be added to compatible forms and passed to
-`MakeGenericOperator` with the same context and quadrature as `a`. Each field
+`MakeWeakFormResidualOperator` with the same context and quadrature as `a`. Each field
 keeps its name and finite-element space; its trial and test occurrences
 exchange roles. This works for rectangular operators as well as square ones.
 
@@ -553,8 +553,8 @@ auto at = transpose(a);
 auto context = MakeWeakFormContext(
    MakeTrialField<"u">(U), MakeTestField<"v">(V),
    MakeIntegrationDomain<"line">(line));
-auto A = MakeGenericOperator<SerialKernelConfiguration>(a, context, rules);
-auto AT = MakeGenericOperator<SerialKernelConfiguration>(at, context, rules);
+auto A = MakeWeakFormResidualOperator<SerialKernelConfiguration>(a, context, rules);
+auto AT = MakeWeakFormResidualOperator<SerialKernelConfiguration>(at, context, rules);
 
 Vector x(A.InputSize()), y(AT.InputSize()); // Sizes 2 and 4.
 Vector r_v(A.OutputSize()), r_u(AT.OutputSize()); // Sizes 4 and 2.
@@ -612,7 +612,7 @@ identify both prescribed and active read storage.
 
 Local interior traversal has one additional restriction. A transposed live
 interior term using `ElementIndex`, `QuadraturePointIndex`, or
-`ReferenceCoordinates` is rejected when preparing `MakeGenericOperator`,
+`ReferenceCoordinates` is rejected when preparing `MakeWeakFormResidualOperator`,
 even if the input is inside `minus` or `plus`. These inputs describe the
 traversal context, which can change when output rows exchange roles. The
 restriction is conservative and also covers diagonal cases. It does not
@@ -635,7 +635,7 @@ of your problem.
 
 | API | Behavior |
 | --- | --- |
-| `MakeGenericOperator<Policy>(form, context, rules)` | Construct a matrix-free residual operator. |
+| `MakeWeakFormResidualOperator<Policy>(form, context, rules)` | Construct a matrix-free residual operator. |
 | `op.InputSize()`, `op.OutputSize()` | Required algebraic vector extents. |
 | `op(x, y)` | Evaluate a form with active inputs, replacing the output. |
 | `op(y)` | Evaluate an input-free form such as a load, replacing the output. |

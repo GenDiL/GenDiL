@@ -110,7 +110,7 @@ template<class Form, class Context, class Rule>
 DenseMatrix Evaluate(const Form& form, const Context& context,
                      const Rule& rule, const Integer size)
 {
-   return Dense(MakeGenericOperator<KP>(form, context, rule), size);
+   return Dense(MakeWeakFormResidualOperator<KP>(form, context, rule), size);
 }
 
 template<class Form, class Context, class Rule>
@@ -389,7 +389,7 @@ bool TestCurvedEdge()
                                   90.0 * average(squared_normal)) && success;
 
    // An existing operator must observe changes in the mesh node storage.
-   const auto existing_operator = MakeGenericOperator<KP>(actual, context, rule4);
+   const auto existing_operator = MakeWeakFormResidualOperator<KP>(actual, context, rule4);
    for (Integer cell = 0; cell < 2; ++cell)
    {
       for (Integer j = 0; j < 3; ++j)

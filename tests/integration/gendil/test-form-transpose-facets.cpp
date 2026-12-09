@@ -56,9 +56,9 @@ template<class Form,class Context,class Rule>
 bool CheckForm(const Form& form,const Context& context,const Rule& rule,
    const Dense& matrix,Integer rows,Integer cols,const char* label)
 {
-   const auto a=MakeGenericOperator<Policy>(form,context,rule);
-   const auto at=MakeGenericOperator<Policy>(transpose(form),context,rule);
-   const auto att=MakeGenericOperator<Policy>(transpose(transpose(form)),context,rule);
+   const auto a=MakeWeakFormResidualOperator<Policy>(form,context,rule);
+   const auto at=MakeWeakFormResidualOperator<Policy>(transpose(form),context,rule);
+   const auto att=MakeWeakFormResidualOperator<Policy>(transpose(transpose(form)),context,rule);
    bool ok=CheckOperator(a,matrix,rows,cols,label);
    ok=CheckOperator(at,Transposed(matrix,rows,cols),cols,rows,label) && ok;
    return CheckOperator(att,matrix,rows,cols,label) && ok;
@@ -97,9 +97,9 @@ bool LiteralOracle(const Context& context,const Rule& rule)
       +integrate(InteriorFacets<"m">{},2.*minus(u)*plus(v)-3.*plus(u)*minus(v));
    const Dense matrix{.5,0,.5,-3,2,.5,0,.5};
    bool ok=CheckForm(form,context,rule,matrix,4,2,"literal rectangular facet matrix");
-   const auto a=MakeGenericOperator<Policy>(form,context,rule);
-   const auto at=MakeGenericOperator<Policy>(transpose(form),context,rule);
-   const auto sum=MakeGenericOperator<Policy>(transpose(form)+transpose(form),context,rule);
+   const auto a=MakeWeakFormResidualOperator<Policy>(form,context,rule);
+   const auto at=MakeWeakFormResidualOperator<Policy>(transpose(form),context,rule);
+   const auto sum=MakeWeakFormResidualOperator<Policy>(transpose(form)+transpose(form),context,rule);
    auto doubled=Transposed(matrix,4,2);for(auto& value:doubled)value*=2;
    ok=CheckOperator(sum,doubled,2,4,"rectangular sum containing transpose") && ok;
    Vector x(2),y(4),ax(4),aty(2);
@@ -198,7 +198,7 @@ bool FluxAndBoundary()
       exterior_matrix[0]=(-speed>0?-speed:-2*speed);
       exterior_matrix[15]=(speed>0?speed:2*speed);
       ok=CheckForm(active_exterior,local,rule,exterior_matrix,4,4,"boundary active exterior state") && ok;
-      const auto load=MakeGenericOperator<Policy>(rhs(residual),local,rule);
+      const auto load=MakeWeakFormResidualOperator<Policy>(rhs(residual),local,rule);
       Vector output(4);output=9;load(output);
       const Real expected[4]={-2*std::min(-speed,Real(0)),0,0,-4*std::min(speed,Real(0))};
       for(Integer i=0;i<4;++i)ok=Near(output.ReadHostData()[i],expected[i],"prescribed boundary inflow load") && ok;

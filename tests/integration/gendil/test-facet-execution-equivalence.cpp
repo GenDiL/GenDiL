@@ -189,7 +189,7 @@ Matrix Dense(const Operator& op)
 
 template<class Policy, class Form, class Context, class Rule>
 Matrix Evaluate(const Form& form, const Context& context, const Rule& rule)
-{ return Dense(MakeGenericOperator<Policy>(form,context,rule)); }
+{ return Dense(MakeWeakFormResidualOperator<Policy>(form,context,rule)); }
 
 template<class Policy, class Local, class Global, class Rule>
 bool CheckForms(const Local& local, const Global& global, const Rule& rule, bool runtime)

@@ -1190,7 +1190,7 @@ bool TestVectorH1SGBSRCellMass()
          integration_rule,
          HostBSRBackend<>{} );
    auto generic_operator =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );

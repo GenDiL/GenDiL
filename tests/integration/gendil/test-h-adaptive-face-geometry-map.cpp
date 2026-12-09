@@ -681,7 +681,7 @@ bool TestGenericOperatorP0JumpResidualCancellation()
       MakeIntegrationRule(
          IntegrationRuleNumPoints<num_quad_1d, num_quad_1d>{});
    auto op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          weak_form,
          wf_context,
          integration_rule);

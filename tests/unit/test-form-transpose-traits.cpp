@@ -215,7 +215,7 @@ bool CheckZeroOperator()
    const auto rule = MakeIntegrationRule(IntegrationRuleNumPoints<2>{});
    const auto source = integrate(Cells<"mesh">{},
       FiniteElementField<"discarded">{}*TrialSpace<"u">{}*TestSpace<"v">{});
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       transpose(ZeroWithContract(source, Cells<"mesh">{})), context, rule);
    bool ok = op.InputSize() == 9 && op.OutputSize() == 5;
    Vector input(9), output(5);
@@ -231,7 +231,7 @@ bool CheckZeroOperator()
       [](auto cell) { return Real{1}+Real(cell); });
    const auto facet_source = integrate(InteriorFacets<"mesh">{},
       index*minus(TrialSpace<"u">{})*plus(TestSpace<"v">{}));
-   const auto facet_op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto facet_op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       transpose(ZeroWithContract(facet_source, InteriorFacets<"mesh">{})), context, rule);
    ok = facet_op.InputSize() == 9 && facet_op.OutputSize() == 5 && ok;
    output = 4;
@@ -265,8 +265,8 @@ bool CheckStoredCoefficient()
    const auto context = MakeWeakFormContext(MakeTrialField<"u">(space),
       MakeTestField<"v">(space), MakeIntegrationDomain<"mesh">(mesh));
    const auto rule = MakeIntegrationRule(IntegrationRuleNumPoints<2>{});
-   const auto forward = MakeGenericOperator<SerialKernelConfiguration>(form, context, rule);
-   const auto reverse = MakeGenericOperator<SerialKernelConfiguration>(transposed, context, rule);
+   const auto forward = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context, rule);
+   const auto reverse = MakeWeakFormResidualOperator<SerialKernelConfiguration>(transposed, context, rule);
    if (calls != 0) return false;
    Vector x(1), result(1);
    x = 4;

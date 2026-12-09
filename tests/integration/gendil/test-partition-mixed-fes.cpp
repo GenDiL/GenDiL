@@ -341,7 +341,7 @@ bool TestPartitionBuiltGenericOperator()
       MakeIntegrationRule(IntegrationRuleNumPoints<num_quad_1d>{});
 
    auto op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          form,
          ctx,
          integration_rule);

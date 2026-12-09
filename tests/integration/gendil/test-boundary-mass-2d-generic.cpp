@@ -147,7 +147,7 @@ int TestBoundaryMass()
    );
 
    auto generic_boundary_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          boundary_mass_wf,
          boundary_wf_context,
          int_rules

@@ -276,7 +276,7 @@ int test_generic_sipdg_orientation(int fp1, int fp2)
    );
 
    auto generic_diffusion_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          diffusion_wf,
          diffusion_wf_context,
          int_rules

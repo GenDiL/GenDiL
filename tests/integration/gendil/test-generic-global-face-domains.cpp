@@ -407,17 +407,17 @@ bool TestInteriorTwoCellSigns()
    });
 
    auto local_op =
-      MakeGenericOperator<LocalKernelPolicy>(
+      MakeWeakFormResidualOperator<LocalKernelPolicy>(
          sign_sensitive_form,
          local_ctx,
          integration_rule);
    auto global_op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          sign_sensitive_form,
          global_ctx,
          integration_rule);
    auto canonical_global_op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          canonical_sign_sensitive_form,
          global_ctx,
          integration_rule);
@@ -450,7 +450,7 @@ bool TestInteriorTwoCellSigns()
    success = CheckDenseClose(
       "two-Cell canonical local sign-sensitive dense reference",
       BuildDenseMatrix(
-         MakeGenericOperator<LocalKernelPolicy>(
+         MakeWeakFormResidualOperator<LocalKernelPolicy>(
             canonical_sign_sensitive_form, local_ctx, integration_rule),
          fe_space.GetNumberOfFiniteElementDofs()),
       canonical_ref) && success;
@@ -623,46 +623,46 @@ bool TestDispatchIndependence()
          decltype(two_partition_ctx)> == DomainKind::Partition);
 
    const Vector y_local = ApplyOperator(
-      MakeGenericOperator<LocalKernelPolicy>(form, local_ctx, integration_rule),
+      MakeWeakFormResidualOperator<LocalKernelPolicy>(form, local_ctx, integration_rule),
       u_h);
    const Vector y_interior = ApplyOperator(
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          interior_form,
          interior_ctx,
          integration_rule),
       u_h);
    const Vector y_interior_ref = ApplyOperator(
-      MakeGenericOperator<LocalKernelPolicy>(
+      MakeWeakFormResidualOperator<LocalKernelPolicy>(
          interior_form,
          local_ctx,
          integration_rule),
       u_h);
    const Vector y_boundary = ApplyOperator(
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          boundary_form,
          boundary_ctx,
          integration_rule),
       u_h);
    const Vector y_boundary_ref = ApplyOperator(
-      MakeGenericOperator<LocalKernelPolicy>(
+      MakeWeakFormResidualOperator<LocalKernelPolicy>(
          boundary_form,
          local_ctx,
          integration_rule),
       u_h);
    const Vector y_both = ApplyOperator(
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          form,
          both_ctx,
          integration_rule),
       u_h);
    const Vector y_cell = ApplyOperator(
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          cell_form,
          interior_ctx,
          integration_rule),
       u_h);
    const Vector y_cell_ref = ApplyOperator(
-      MakeGenericOperator<LocalKernelPolicy>(
+      MakeWeakFormResidualOperator<LocalKernelPolicy>(
          cell_form,
          local_ctx,
          integration_rule),
@@ -675,7 +675,7 @@ bool TestDispatchIndependence()
 
    CountingHostKernelConfiguration::Reset();
    const Vector y_counted_local = ApplyOperator(
-      MakeGenericOperator<CountingHostKernelConfiguration>(
+      MakeWeakFormResidualOperator<CountingHostKernelConfiguration>(
          counted_local_form,
          local_ctx,
          integration_rule),
@@ -685,7 +685,7 @@ bool TestDispatchIndependence()
 
    Vector y_counted_local_ref = y_local;
    y_counted_local_ref += ApplyOperator(
-      MakeGenericOperator<SerialKernelConfiguration>(
+      MakeWeakFormResidualOperator<SerialKernelConfiguration>(
          gradient_form,
          local_ctx,
          integration_rule),
@@ -705,7 +705,7 @@ bool TestDispatchIndependence()
 
    CountingHostKernelConfiguration::Reset();
    const Vector y_two_mesh = ApplyOperator(
-      MakeGenericOperator<CountingHostKernelConfiguration>(
+      MakeWeakFormResidualOperator<CountingHostKernelConfiguration>(
          two_mesh_form,
          two_mesh_ctx,
          integration_rule),
@@ -718,7 +718,7 @@ bool TestDispatchIndependence()
 
    CountingHostKernelConfiguration::Reset();
    const Vector y_counted_global = ApplyOperator(
-      MakeGenericOperator<CountingHostKernelConfiguration>(
+      MakeWeakFormResidualOperator<CountingHostKernelConfiguration>(
          form,
          both_ctx,
          integration_rule),
@@ -751,13 +751,13 @@ bool TestDispatchIndependence()
          decltype(mixed_named_form),
          decltype(mixed_domain_ctx)> == DomainKind::Mixed);
    const Vector y_named_local = ApplyOperator(
-      MakeGenericOperator<LocalKernelPolicy>(
+      MakeWeakFormResidualOperator<LocalKernelPolicy>(
          local_named_form,
          mixed_domain_ctx,
          integration_rule),
       u_h);
    const Vector y_named_global = ApplyOperator(
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          global_named_form,
          mixed_domain_ctx,
          integration_rule),

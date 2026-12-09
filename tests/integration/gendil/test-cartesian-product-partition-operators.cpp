@@ -244,9 +244,9 @@ bool TestCellDomainWeightedMass()
    const auto partition_context = MakeWeakFormContext(
       MakeTrialField<"u">(partition_space),
       MakeIntegrationDomain<"mesh">(product_partition));
-   const auto direct_op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto direct_op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, direct_context, rule);
-   const auto partition_op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto partition_op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, partition_context, rule);
 
    Vector input(direct_space.GetNumberOfFiniteElementDofs());
@@ -317,9 +317,9 @@ bool TestBoundaryDomainWeightedMass()
    const auto manual_context = MakeWeakFormContext(
       MakeTrialField<"u">(manual_space),
       MakeIntegrationDomain<"mesh">(manual));
-   const auto generated_op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto generated_op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, generated_context, rule);
-   const auto manual_op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto manual_op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, manual_context, rule);
 
    Vector input(generated_space.GetNumberOfFiniteElementDofs());
@@ -434,10 +434,10 @@ bool TestStaticIdentityPlusGeometryFirstFactor()
       MakeTrialField<"u">(manual_space),
       MakeIntegrationDomain<"mesh">(manual));
    const auto generated_operator =
-      MakeGenericOperator<SerialKernelConfiguration>(
+      MakeWeakFormResidualOperator<SerialKernelConfiguration>(
          form, generated_context, integration_rule);
    const auto manual_operator =
-      MakeGenericOperator<SerialKernelConfiguration>(
+      MakeWeakFormResidualOperator<SerialKernelConfiguration>(
          form, manual_context, integration_rule);
 
    Vector input(generated_space.GetNumberOfFiniteElementDofs());
@@ -583,10 +583,10 @@ bool TestStaticIdentityPlusGeometrySecondFactor()
       MakeTrialField<"u">(manual_space),
       MakeIntegrationDomain<"mesh">(manual));
    const auto generated_operator =
-      MakeGenericOperator<SerialKernelConfiguration>(
+      MakeWeakFormResidualOperator<SerialKernelConfiguration>(
          form, generated_context, integration_rule);
    const auto manual_operator =
-      MakeGenericOperator<SerialKernelConfiguration>(
+      MakeWeakFormResidualOperator<SerialKernelConfiguration>(
          form, manual_context, integration_rule);
 
    Vector input(generated_space.GetNumberOfFiniteElementDofs());

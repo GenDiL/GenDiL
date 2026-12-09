@@ -216,9 +216,8 @@ bool CheckConstructionAndInvocation()
    TestSpace<"u"> v;
    const auto form = integrate(InteriorFacets<"m">{}, jump(u) * jump(v));
    using KP = SerialKernelConfiguration;
-   const auto op = MakeGenericOperator<KP>(form, context, AnisotropicRule{});
+   const auto op = MakeWeakFormResidualOperator<KP>(form, context, AnisotropicRule{});
    const auto pullback_op = MakePullbackGenericOperator<KP>(form, context, AnisotropicRule{});
-   const auto residual_op = MakeWeakFormResidualOperator<KP>(form, context, AnisotropicRule{});
    bool ok = Check(fixture.face_reads.load(std::memory_order_relaxed) == 0,
       "operator factories do not scan quadrature compatibility");
    OperatorChecks disabled;
@@ -234,9 +233,6 @@ bool CheckConstructionAndInvocation()
    ValidateOperator(pullback_op, enabled);
    ok = Check(fixture.face_reads.exchange(0, std::memory_order_relaxed) == 8,
       "pullback factory operator supports validation") && ok;
-   ValidateOperator(residual_op, enabled);
-   ok = Check(fixture.face_reads.exchange(0, std::memory_order_relaxed) == 8,
-      "residual factory operator supports validation") && ok;
    ValidateOperator(form, context, AnisotropicRule{}, enabled);
    ok = Check(fixture.face_reads.exchange(0, std::memory_order_relaxed) == 8,
       "form overload explicitly validates current connectivity") && ok;
@@ -291,7 +287,7 @@ bool CheckConstructionAndInvocation()
 #if defined(GENDIL_USE_DEVICE)
    // Validation reads host connectivity; it does not launch this GPU operator.
    using DevicePolicy = DeviceKernelConfiguration<ThreadBlockLayout<4, 4>, 2, 1>;
-   const auto device_op = MakeGenericOperator<DevicePolicy>(form, context, AnisotropicRule{});
+   const auto device_op = MakeWeakFormResidualOperator<DevicePolicy>(form, context, AnisotropicRule{});
    ok = Check(fixture.face_reads.load(std::memory_order_relaxed) == 0,
       "GPU operator construction does not scan quadrature compatibility") && ok;
    ValidateOperator(device_op, enabled);
@@ -341,7 +337,7 @@ void Reject(std::string_view mode)
    QuadratureChecks enabled;
    if (mode == "reject-operator")
    {
-      const auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context, AnisotropicRule{});
+      const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context, AnisotropicRule{});
       ValidateOperator(op, enabled);
    }
    else if (mode == "reject-form")
@@ -350,7 +346,7 @@ void Reject(std::string_view mode)
    else if (mode == "reject-device-operator")
    {
       using DevicePolicy = DeviceKernelConfiguration<ThreadBlockLayout<4, 4>, 2, 1>;
-      const auto op = MakeGenericOperator<DevicePolicy>(form, context, AnisotropicRule{});
+      const auto op = MakeWeakFormResidualOperator<DevicePolicy>(form, context, AnisotropicRule{});
       ValidateOperator(op, enabled);
    }
 #endif

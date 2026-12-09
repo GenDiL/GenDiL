@@ -42,7 +42,7 @@ int main() {
 
     auto symmetry_wf = integrate(interior_facets, sigma * jump(u) * average(mu * dot(grad(v), Normal{})));
     auto wf_context = MakeWeakFormContext(MakeTrialField<"displacement">(fe_space), MakeIntegrationDomain<"mesh1">(mesh));
-    auto generic_operator = MakeGenericOperator<KernelPolicy>(symmetry_wf, wf_context, int_rules);
+    auto generic_operator = MakeWeakFormResidualOperator<KernelPolicy>(symmetry_wf, wf_context, int_rules);
     generic_operator(u_h, v_h_generic);
 
     std::cout << "1×1×2 mesh symmetry term with u[0]=1:\n";

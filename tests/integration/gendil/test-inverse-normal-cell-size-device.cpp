@@ -157,7 +157,7 @@ template<class Policy, class Form, class Context, class Rule>
 Vector Evaluate(const Form& form, const Context& context, const Rule& rule,
                 const Vector& input)
 {
-   return Apply(MakeGenericOperator<Policy>(form, context, rule), input);
+   return Apply(MakeWeakFormResidualOperator<Policy>(form, context, rule), input);
 }
 
 template<Integer D, bool Global, class DevicePolicy, class Context, class Rule>

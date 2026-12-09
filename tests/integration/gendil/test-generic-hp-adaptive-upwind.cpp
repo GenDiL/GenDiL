@@ -501,7 +501,7 @@ bool TestFacetOnlyCase(
    auto integration_rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<q1d, q1d>{});
    auto op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<q1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<q1d>>(
          weak_form,
          wf_context,
          integration_rule);
@@ -641,7 +641,7 @@ bool TestFullCellAndFacetCase(
    auto integration_rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<q1d, q1d>{});
    auto op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<q1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<q1d>>(
          weak_form,
          wf_context,
          integration_rule);

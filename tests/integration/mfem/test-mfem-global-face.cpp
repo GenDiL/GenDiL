@@ -1105,7 +1105,7 @@ bool SmokeInteriorBoundary( mfem::Mesh & mesh )
       MakeIntegrationRule(
          IntegrationRuleNumPoints< num_quad_1d, num_quad_1d >{} );
    auto op =
-      MakeGenericOperator< GlobalFaceKernelPolicy< num_quad_1d > >(
+      MakeWeakFormResidualOperator< GlobalFaceKernelPolicy< num_quad_1d > >(
          form,
          ctx,
          ir );
@@ -1236,12 +1236,12 @@ bool SmokeInteriorBoundary( mfem::Mesh & mesh )
 #endif
 
    auto local_op =
-      MakeGenericOperator< LocalKernelPolicy >(
+      MakeWeakFormResidualOperator< LocalKernelPolicy >(
          diffusion_form,
          local_ctx,
          ir );
    auto global_op =
-      MakeGenericOperator< GlobalFaceKernelPolicy< num_quad_1d > >(
+      MakeWeakFormResidualOperator< GlobalFaceKernelPolicy< num_quad_1d > >(
          diffusion_form,
          global_ctx,
          ir );
@@ -1389,7 +1389,7 @@ bool SmokeInteriorBoundary( mfem::Mesh & mesh )
       MakeIntegrationRule(
          IntegrationRuleNumPoints< num_quad_1d, num_quad_1d >{} );
    auto op =
-      MakeGenericOperator< GlobalFaceKernelPolicy< num_quad_1d > >(
+      MakeWeakFormResidualOperator< GlobalFaceKernelPolicy< num_quad_1d > >(
          form,
          ctx,
          ir );

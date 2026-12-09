@@ -327,7 +327,7 @@ bool TestPartitionMixedGenericOperatorSmoke()
    constexpr Integer num_quad_1d = 4;
    auto ir = MakeIntegrationRule(IntegrationRuleNumPoints<num_quad_1d>{});
    auto op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
          form,
          ctx,
          ir);
@@ -455,7 +455,7 @@ bool TestZeroFaceExecutionSets()
    auto ir = MakeIntegrationRule(
       IntegrationRuleNumPoints<3, 3>{});
    auto op =
-      MakeGenericOperator<GlobalFaceKernelPolicy<3>>(
+      MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<3>>(
          form,
          ctx,
          ir);

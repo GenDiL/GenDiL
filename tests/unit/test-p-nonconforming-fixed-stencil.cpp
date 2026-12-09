@@ -472,7 +472,7 @@ bool TestQ1Q2Case()
       MakeIntegrationDomain< "domain" >( partition ) );
    const auto rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 4, 4 >{} );
-   const auto matrix_free = MakeGenericOperator< SerialKernelConfiguration >(
+   const auto matrix_free = MakeWeakFormResidualOperator< SerialKernelConfiguration >(
       cell_form, context, rule );
    const auto raw = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
@@ -569,7 +569,7 @@ bool TestQ1Q2Case()
          MatrixAssemblyType::CSC,
          SerialKernelConfiguration >( facet_form, context, rule );
       const auto facet_matrix_free =
-         MakeGenericOperator< SerialKernelConfiguration >(
+         MakeWeakFormResidualOperator< SerialKernelConfiguration >(
             facet_form, context, rule );
 
       bool facet_success = Check(

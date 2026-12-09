@@ -352,11 +352,11 @@ int TestInteriorCoefficientFieldInputsDG()
    static_assert(!has_unqualified_side_dependent_inputs_v<decltype(jump_value_form)>);
    static_assert(!has_unqualified_side_dependent_inputs_v<decltype(avg_gradient_form)>);
 
-   auto avg_value_op = MakeGenericOperator<KernelPolicy>(
+   auto avg_value_op = MakeWeakFormResidualOperator<KernelPolicy>(
       avg_value_form,
       wf_ctx,
       integration_rule);
-   auto jump_value_op = MakeGenericOperator<KernelPolicy>(
+   auto jump_value_op = MakeWeakFormResidualOperator<KernelPolicy>(
       jump_value_form,
       wf_ctx,
       integration_rule);
@@ -369,11 +369,11 @@ int TestInteriorCoefficientFieldInputsDG()
       MakeTrialField<"u">(global_space),
       MakeFiniteElementField<"w_dg">(global_space, w_view),
       MakeIntegrationDomain<"mesh">(partition));
-   const auto global_jump_value_op = MakeGenericOperator<KernelPolicy>(
+   const auto global_jump_value_op = MakeWeakFormResidualOperator<KernelPolicy>(
       jump_value_form,
       global_ctx,
       integration_rule);
-   auto avg_gradient_op = MakeGenericOperator<KernelPolicy>(
+   auto avg_gradient_op = MakeWeakFormResidualOperator<KernelPolicy>(
       avg_gradient_form,
       wf_ctx,
       integration_rule);

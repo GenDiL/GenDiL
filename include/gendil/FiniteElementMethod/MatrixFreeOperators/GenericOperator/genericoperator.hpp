@@ -282,13 +282,6 @@ auto MakePullbackGenericOperator(WeakForm form, WeakFormContext context, Integra
 }
 
 template<class KernelPolicy, class IntegrationRule, class WeakForm, class WeakFormContext>
-auto MakeGenericOperator(WeakForm form, WeakFormContext context, IntegrationRule rule)
-{
-   return MakePullbackGenericOperator<KernelPolicy>(
-      std::move(form), std::move(context), std::move(rule));
-}
-
-template<class KernelPolicy, class IntegrationRule, class WeakForm, class WeakFormContext>
 auto MakeWeakFormResidualOperator(WeakForm form, WeakFormContext context, IntegrationRule rule)
 {
    return MakePullbackGenericOperator<KernelPolicy>(

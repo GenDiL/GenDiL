@@ -202,7 +202,7 @@ auto context = MakeWeakFormContext(
    MakeIntegrationDomain<"mesh">(mesh));
 
 auto op =
-   MakeGenericOperator<KernelPolicy>(
+   MakeWeakFormResidualOperator<KernelPolicy>(
       sipdg_form,
       context,
       integration_rule);
