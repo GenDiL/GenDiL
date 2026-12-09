@@ -639,7 +639,7 @@ of your problem.
 | `op.InputSize()`, `op.OutputSize()` | Required algebraic vector extents. |
 | `op(x, y)` | Evaluate a form with active inputs, replacing the output. |
 | `op(y)` | Evaluate an input-free form such as a load, replacing the output. |
-| `GenericAssembly<Format, Policy>(form, context, rules)` | Assemble a supported linear form into a sparse matrix. |
+| `AssembleSparseMatrix<Format, Policy>(form, context, rules)` | Assemble a supported linear form into a sparse matrix. |
 
 Local facet quadrature must be compatible with the mesh's face permutations
 and reflections. Matching Gauss or Gauss-Lobatto rules on exchanged axes
@@ -650,7 +650,7 @@ for the policy and alternatives when a rule is incompatible.
 For example, the first example's linear operator can also be assembled:
 
 ```cpp
-auto matrix = GenericAssembly<MatrixAssemblyType::CSR, SerialKernelConfiguration>(
+auto matrix = AssembleSparseMatrix<MatrixAssemblyType::CSR, SerialKernelConfiguration>(
    lhs(residual), context, rules);
 ```
 

@@ -396,7 +396,7 @@ int main()
    mass_op(u_h, v_h);
 
    // Testing assembly
-   auto mass_bsr_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto mass_bsr_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       mass_weak_form,
       mass_wf_context,
       integration_rule
@@ -462,7 +462,7 @@ int main()
 
    advection_op(u_h, v_h);
 
-   auto advection_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto advection_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       advection_dg_wf,
       advection_wf_context,
       integration_rule

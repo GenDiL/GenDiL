@@ -282,7 +282,7 @@ int TestVectorInteriorOrientation( int fp1, int fp2 )
          integration_rule );
 
    auto sgbsr_matrix =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          weak_form_context,
          integration_rule );

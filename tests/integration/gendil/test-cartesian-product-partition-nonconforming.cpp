@@ -251,7 +251,7 @@ Vector ApplyNonconformingSparseForm(
       MakeIntegrationDomain<"mesh">(partition));
    const auto rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<5, 5, 5>{});
-   const auto coo = GenericAssembly<
+   const auto coo = AssembleSparseMatrix<
       MatrixAssemblyType::COO,
       SerialKernelConfiguration>(form, context, rule);
    return Apply(coo, input);
@@ -467,14 +467,14 @@ bool TestVectorRawCOONonconformingValuesAndGradients()
       const auto context = MakeWeakFormContext(
          MakeTrialField< "vector_u" >( space ),
          MakeIntegrationDomain< "mesh" >( partition ) );
-      const auto raw = GenericAssembly<
+      const auto raw = AssembleSparseMatrix<
          MatrixAssemblyType::RawCOO,
          SerialKernelConfiguration >(
             form,
             context,
             rule );
       const auto coo = FinalizeRawCOOToCOOHost( raw );
-      const auto csr = GenericAssembly<
+      const auto csr = AssembleSparseMatrix<
          MatrixAssemblyType::CSR,
          SerialKernelConfiguration >(
             form,

@@ -223,7 +223,7 @@ bool TestForwardCellBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto full =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -235,7 +235,7 @@ bool TestForwardCellBSR()
             context,
             integration_rule );
    auto sgbsr_full =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -411,12 +411,12 @@ bool TestForwardCellBSR()
       "Moved rectangular SGBSR action is incorrect." ) && success;
 
    auto move_assignment_source =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto move_assignment_target =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -465,7 +465,7 @@ bool TestForwardAffineBoundaryBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto full =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -477,7 +477,7 @@ bool TestForwardAffineBoundaryBSR()
             context,
             integration_rule );
    auto sgbsr_full =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -598,7 +598,7 @@ bool TestReverseOrientedInteriorBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto matrix =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -610,7 +610,7 @@ bool TestReverseOrientedInteriorBSR()
             context,
             integration_rule );
    auto sgbsr_matrix =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -723,7 +723,7 @@ bool RunScalarH1RectangularCellCase(
    using KernelPolicy = SerialKernelConfiguration;
 
    auto sgbsr_full =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule,
@@ -927,7 +927,7 @@ bool RunVectorH1RectangularCellCase(
    using KernelPolicy = SerialKernelConfiguration;
 
    auto matrix =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule,
@@ -1043,7 +1043,7 @@ bool TestVectorL2ReverseOrientedInteriorSGBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );

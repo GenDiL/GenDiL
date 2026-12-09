@@ -33,7 +33,7 @@ prescribed data alive while using an operator.
 | `op(y)` | Evaluate an input-free form such as a load, replacing the entire output. |
 | `op.ApplyAdd(x, y)`, `op.ApplyAdd(y)` | Add into an existing output vector. |
 | `GenericExplicitOperator<Policy>(form, context, rules, x, y)` | Direct additive evaluation; omit `x` for an input-free form. |
-| `GenericAssembly<Format, Policy>(form, context, rules)` | Assemble a supported linear form into a sparse matrix. |
+| `AssembleSparseMatrix<Format, Policy>(form, context, rules)` | Assemble a supported linear form into a sparse matrix. |
 | `ValidateOperator(op, checks)` | Run explicitly selected host checks on a generic operator. |
 | `ValidateOperator(form, context, rules, checks)` | Run the same checks before direct evaluation or assembly. |
 

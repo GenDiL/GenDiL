@@ -84,7 +84,7 @@ bool TestElementBlockDiagonalFormats()
 
    using KernelPolicy = SerialKernelConfiguration;
    auto full_bsr =
-      GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
          full_form,
          context,
          integration_rule);
@@ -384,7 +384,7 @@ bool TestH1SGBSRElementBlockDiagonal()
    static_assert(
       std::is_same_v<decltype(element_matrix), decltype(direct_element_matrix)>);
    auto full_matrix =
-      GenericAssembly<MatrixAssemblyType::SGBSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::SGBSR, KernelPolicy>(
          form,
          context,
          integration_rule,

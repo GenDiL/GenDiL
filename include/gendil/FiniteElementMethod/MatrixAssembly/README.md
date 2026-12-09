@@ -5,7 +5,7 @@ optional HypreCSR storage. The primary entry point is:
 
 ```cpp
 auto matrix =
-   GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       weak_form,
       weak_form_context,
       integration_rule);

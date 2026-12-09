@@ -216,7 +216,7 @@ bool CheckForms(const Context& context, const Rule& rule, const Vector& input)
          context, rule, input)) && success;
    if constexpr (Global)
    {
-      const auto raw = GenericAssembly<MatrixAssemblyType::RawCOO, Policy>(combined, context, rule);
+      const auto raw = AssembleSparseMatrix<MatrixAssemblyType::RawCOO, Policy>(combined, context, rule);
       const auto coo = FinalizeRawCOOToCOOHost(raw);
       success = Check("global assembled/matrix-free SIPDG", Apply(coo, input), observed) && success;
    }

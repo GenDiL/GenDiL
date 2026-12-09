@@ -132,7 +132,7 @@ static_assert(
       ExpectedHypreCSRBackend > );
 #endif
 
-bool TestTypedGenericAssemblyDefaults()
+bool TestTypedAssembleSparseMatrixDefaults()
 {
    Cartesian1DMesh mesh( 1.0, 1 );
 
@@ -156,32 +156,32 @@ bool TestTypedGenericAssemblyDefaults()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto csc =
-      GenericAssembly< MatrixAssemblyType::CSC, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSC, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -221,25 +221,25 @@ bool TestTypedGenericAssemblyDefaults()
    bool success = true;
    success = Check(
       bsr.num_row_blocks == 1 && bsr.num_col_blocks == 1,
-      "Typed BSR GenericAssembly returned the wrong matrix dimensions." ) && success;
+      "Typed BSR AssembleSparseMatrix returned the wrong matrix dimensions." ) && success;
    success = Check(
       sgbsr.TrialBsrSize() == 1 && sgbsr.TestBsrSize() == 1,
-      "Typed SGBSR GenericAssembly returned the wrong matrix dimensions." ) &&
+      "Typed SGBSR AssembleSparseMatrix returned the wrong matrix dimensions." ) &&
       success;
    success = Check(
       coo.num_rows == 1 && coo.num_cols == 1 && coo.nnz == 1,
-      "Typed COO GenericAssembly returned the wrong matrix dimensions." ) && success;
+      "Typed COO AssembleSparseMatrix returned the wrong matrix dimensions." ) && success;
    success = Check(
       raw_coo.num_rows == 1 &&
       raw_coo.num_cols == 1 &&
       raw_coo.nnz_raw == 1,
-      "Typed RawCOO GenericAssembly returned the wrong triplet dimensions." ) && success;
+      "Typed RawCOO AssembleSparseMatrix returned the wrong triplet dimensions." ) && success;
    success = Check(
       csr.num_rows == 1 && csr.num_cols == 1 && csr.nnz == 1,
-      "Typed CSR GenericAssembly returned the wrong matrix dimensions." ) && success;
+      "Typed CSR AssembleSparseMatrix returned the wrong matrix dimensions." ) && success;
    success = Check(
       csc.num_rows == 1 && csc.num_cols == 1 && csc.nnz == 1,
-      "Typed CSC GenericAssembly returned the wrong matrix dimensions." ) && success;
+      "Typed CSC AssembleSparseMatrix returned the wrong matrix dimensions." ) && success;
 
    return success;
 }
@@ -248,5 +248,5 @@ bool TestTypedGenericAssemblyDefaults()
 
 int main()
 {
-   return TestTypedGenericAssemblyDefaults() ? 0 : 1;
+   return TestTypedAssembleSparseMatrixDefaults() ? 0 : 1;
 }

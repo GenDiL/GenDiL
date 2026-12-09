@@ -150,7 +150,7 @@ bool CheckScalarFluxAndAffineSplit()
 
    // Assembly of the affine residual subtracts its complete F(0). Both
    // containers must therefore reproduce the independent outflow reference.
-   const auto raw = GenericAssembly<MatrixAssemblyType::RawCOO, Policy>(form, context, rule);
+   const auto raw = AssembleSparseMatrix<MatrixAssemblyType::RawCOO, Policy>(form, context, rule);
    if constexpr (Policy::is_device_configuration) { GENDIL_DEVICE_SYNC; }
    result = 0;
    auto* assembled = result.ReadWriteHostData();
@@ -164,7 +164,7 @@ bool CheckScalarFluxAndAffineSplit()
       assembled[rows[i]] += entries[i]*values[columns[i]];
    }
    ok = Check(result, linear_expected, "boundary upwind affine RawCOO") && ok;
-   const auto matrix = GenericAssembly<MatrixAssemblyType::BSR, Policy>(lhs(form), lhs_context, rule);
+   const auto matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, Policy>(lhs(form), lhs_context, rule);
    Vector matrix_result(8);
    matrix(x, matrix_result);
    return Check(matrix_result, linear_expected, "boundary upwind lhs BSR") && ok;

@@ -263,7 +263,7 @@ bool CheckConstructionAndInvocation()
    auto view = GetHostValuesReadWriteView(target);
    AssembleSparseTarget<KP>(form, context, AnisotropicRule{}, view);
    const auto insertion_reads = fixture.face_reads.exchange(0, std::memory_order_relaxed);
-   GenericAssembly<KP>(form, context, AnisotropicRule{}, view);
+   AssembleSparseMatrix<KP>(form, context, AnisotropicRule{}, view);
    ok = Check(fixture.face_reads.exchange(0, std::memory_order_relaxed) == insertion_reads,
       "direct sparse assembly does not scan quadrature compatibility") && ok;
    (void)GenericBSRAssembly<KP>(form, context, AnisotropicRule{}, HostBSRBackend<>{});

@@ -195,7 +195,7 @@ int TestTensorProductH1Diffusion4D()
          weak_form_context,
          integration_rule );
    auto coo_matrix =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          weak_form_context,
          integration_rule );

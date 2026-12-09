@@ -42,7 +42,7 @@ initializes every array before application. The write view provides access
 without copying matrix entries.
 
 In finite-element applications, normally obtain the matrix from
-[GenericAssembly](../../FiniteElementMethod/MatrixAssembly/README.md) rather
+[AssembleSparseMatrix](../../FiniteElementMethod/MatrixAssembly/README.md) rather
 than fill these arrays yourself.
 
 ## Choosing a representation

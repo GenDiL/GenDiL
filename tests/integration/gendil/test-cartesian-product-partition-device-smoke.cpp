@@ -572,7 +572,7 @@ bool TestOriginalInteriorBoundarySmoke()
    const Vector output = ApplySynchronized(op, input);
    const Real norm = CompareVectors(output, output).reference_norm;
 
-   const auto raw_batch1 = GenericAssembly<
+   const auto raw_batch1 = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
       Face2DBatchKernelPolicy<q, 1>>(
          form,
@@ -584,7 +584,7 @@ bool TestOriginalInteriorBoundarySmoke()
    const auto check_sparse_batch = [&]<class KernelPolicy>(
       const char* label)
    {
-      const auto raw = GenericAssembly<
+      const auto raw = AssembleSparseMatrix<
          MatrixAssemblyType::RawCOO,
          KernelPolicy>(
             form,

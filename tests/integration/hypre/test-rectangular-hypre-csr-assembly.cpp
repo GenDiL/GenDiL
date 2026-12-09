@@ -224,18 +224,18 @@ bool TestRectangularDirection(
    using KernelPolicy = SerialKernelConfiguration;
 
    auto native =
-      GenericAssembly<MatrixAssemblyType::CSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::CSR, KernelPolicy>(
          form,
          context,
          integration_rule,
          HostCSRBackend<>{});
    auto raw =
-      GenericAssembly<MatrixAssemblyType::RawCOO, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::RawCOO, KernelPolicy>(
          form,
          context,
          integration_rule);
    auto hypre =
-      GenericAssembly<MatrixAssemblyType::HypreCSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::HypreCSR, KernelPolicy>(
          form,
          context,
          integration_rule,
@@ -309,7 +309,7 @@ bool TestRectangularDirection(
 
 #ifdef GENDIL_USE_HYPRE_DEVICE
    auto device_hypre =
-      GenericAssembly<MatrixAssemblyType::HypreCSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::HypreCSR, KernelPolicy>(
          form,
          context,
          integration_rule,

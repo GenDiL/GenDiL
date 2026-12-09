@@ -266,12 +266,12 @@ bool TestAssemblySupportsBothBlockLayouts()
    auto row_view = GetHostValuesReadWriteView( row_matrix );
 
    using KernelPolicy = SerialKernelConfiguration;
-   GenericAssembly< KernelPolicy >(
+   AssembleSparseMatrix< KernelPolicy >(
       weak_form,
       wf_context,
       integration_rule,
       column_view );
-   GenericAssembly< KernelPolicy >(
+   AssembleSparseMatrix< KernelPolicy >(
       weak_form,
       wf_context,
       integration_rule,

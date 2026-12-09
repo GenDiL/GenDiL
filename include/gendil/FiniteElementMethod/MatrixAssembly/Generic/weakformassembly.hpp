@@ -49,7 +49,7 @@ template<
    class WeakFormContext,
    class IntegrationRule,
    typename Backend >
-auto GenericAssembly(
+auto AssembleSparseMatrix(
    const WeakForm& weak_form,
    const WeakFormContext& wf_ctx,
    const IntegrationRule& integration_rule,
@@ -117,7 +117,7 @@ auto GenericAssembly(
    {
       static_assert(
          dependent_false_value_v< Type >,
-         "GenericAssembly: requested matrix assembly type is not implemented yet." );
+         "AssembleSparseMatrix: requested matrix assembly type is not implemented yet." );
    }
 }
 
@@ -127,12 +127,12 @@ template<
    class WeakForm,
    class WeakFormContext,
    class IntegrationRule >
-auto GenericAssembly(
+auto AssembleSparseMatrix(
    const WeakForm& weak_form,
    const WeakFormContext& wf_ctx,
    const IntegrationRule& integration_rule)
 {
-   return GenericAssembly<Type, KernelPolicy>(
+   return AssembleSparseMatrix<Type, KernelPolicy>(
       weak_form,
       wf_ctx,
       integration_rule,

@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
+- Breaking: renamed `GenericAssembly` to `AssembleSparseMatrix` for all sparse matrix assembly overloads.
 - Breaking: `FieldValue` and `FieldGradient` now default to scalar fields and validate field shape. Use `VectorFieldValue` and `VectorFieldGradient` for vector fields.
 - Breaking: replaced `InverseFacetSize` with `InverseNormalCellSize`. Interior-facet uses require an explicit trace or average.
 - Breaking: boundary upwinding requires explicit inflow data through `upwind(beta, u, g)`.

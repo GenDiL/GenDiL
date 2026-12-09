@@ -1184,7 +1184,7 @@ bool TestVectorH1SGBSRCellMass()
 
    using KernelPolicy = SerialKernelConfiguration;
    auto sgbsr_matrix =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule,

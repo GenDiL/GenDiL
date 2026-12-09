@@ -267,13 +267,13 @@ consteval void ValidateSparseAssemblyFormContract()
       {
          static_assert(
             Traits::has_trial,
-            "GenericAssembly<RawCOO>: missing TrialSpace in integrand.");
+            "AssembleSparseMatrix<RawCOO>: missing TrialSpace in integrand.");
          static_assert(
             Traits::has_test,
-            "GenericAssembly<RawCOO>: missing TestSpace in integrand.");
+            "AssembleSparseMatrix<RawCOO>: missing TestSpace in integrand.");
          static_assert(
             Traits::has_active_domain,
-            "GenericAssembly<RawCOO> requires at least one active weak-form domain.");
+            "AssembleSparseMatrix<RawCOO> requires at least one active weak-form domain.");
       }
       else
       {
@@ -318,10 +318,10 @@ consteval void ValidateSparseAssemblyFormContract()
       {
          static_assert(
             Traits::has_trial,
-            "GenericAssembly<SGBSR>: missing TrialSpace in integrand.");
+            "AssembleSparseMatrix<SGBSR>: missing TrialSpace in integrand.");
          static_assert(
             Traits::has_test,
-            "GenericAssembly<SGBSR>: missing TestSpace in integrand.");
+            "AssembleSparseMatrix<SGBSR>: missing TestSpace in integrand.");
       }
       else
       {
@@ -358,10 +358,10 @@ consteval void ValidateSparseAssemblyExecutionFormContract()
    {
       static_assert(
          Traits::has_trial,
-         "GenericAssembly: missing TrialSpace in integrand.");
+         "AssembleSparseMatrix: missing TrialSpace in integrand.");
       static_assert(
          Traits::has_test,
-         "GenericAssembly: missing TestSpace in integrand.");
+         "AssembleSparseMatrix: missing TestSpace in integrand.");
    }
    else
    {
@@ -487,7 +487,7 @@ consteval void ValidateSparseAssemblySpaceContract()
       {
          static_assert(
             Contract::raw_coo_supported,
-            "GenericAssembly<RawCOO> requires an exact compile-time entry "
+            "AssembleSparseMatrix<RawCOO> requires an exact compile-time entry "
             "count for every native trial and test restriction row. Dynamic-"
             "cardinality coordinate planning and unsupported nonconforming FE "
             "transforms remain unsupported.");
@@ -509,13 +509,13 @@ consteval void ValidateSparseAssemblySpaceContract()
       {
          static_assert(
             Contract::sgbsr_mappings_supported,
-            "SGBSR GenericAssembly requires completed trial and test "
+            "SGBSR AssembleSparseMatrix requires completed trial and test "
             "restrictions with backend-access validation." );
          if constexpr (Contract::sgbsr_mappings_supported)
          {
             static_assert(
                Contract::sgbsr_space_pair_supported,
-               "SGBSR GenericAssembly requires independently supported trial "
+               "SGBSR AssembleSparseMatrix requires independently supported trial "
                "gather and test scatter mappings." );
          }
       }
