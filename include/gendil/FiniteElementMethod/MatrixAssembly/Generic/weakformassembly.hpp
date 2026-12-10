@@ -4,6 +4,15 @@
 
 #pragma once
 
+/**
+ * @file
+ * @brief Construct one sparse matrix from a weak form and its field/domain bindings.
+ *
+ * @ref gendil::AssembleSparseMatrix returns an owning matrix in the requested format.
+ * Callers supply the form, context, quadrature, and optional construction policy
+ * or application backend. See @ref AssembleSparseMatrices for multiple outputs.
+ */
+
 #include "gendil/prelude.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/outputconstruction.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/COO/rawcoooutputconstruction.hpp"
@@ -16,12 +25,21 @@
 #endif
 #include "gendil/FiniteElementMethod/MatrixAssembly/Generic/assemblydispatch.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/Generic/defaultbackend.hpp"
+#include "gendil/FiniteElementMethod/MatrixAssembly/preparedassembly.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/SGBSR/sgbsrassembly.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/matrixassemblytype.hpp"
 #include "gendil/Utilities/dependentfalse.hpp"
 
 namespace gendil {
 
+/**
+ * @brief Choose the default application backend for a matrix format.
+ *
+ * @param[in] weak_form Form identifying the trial and test fields.
+ * @param[in] wf_ctx Field/domain bindings used to determine block dimensions.
+ * @tparam Type Requested @ref MatrixAssemblyType.
+ * @return The default backend object; block formats use @ref MakeDefaultBSRBackend.
+ */
 template<
    MatrixAssemblyType Type,
    class WeakForm,
@@ -44,6 +62,18 @@ auto MakeDefaultBackendFor(
    }
 }
 
+/**
+ * @brief Assemble a sparse matrix with a supplied application backend.
+ *
+ * @param[in] weak_form Weak form whose contributions are assembled.
+ * @param[in] wf_ctx Bindings for the form's fields, spaces, and integration domains.
+ * @param[in] integration_rule Quadrature used to evaluate the form.
+ * @param[in] backend Backend stored in the result when supported; ignored for
+ * @c MatrixAssemblyType::RawCOO.
+ * @tparam Type Requested @ref MatrixAssemblyType.
+ * @tparam KernelPolicy Host or device assembly execution policy.
+ * @return An owning sparse matrix containing the assembled contributions.
+ */
 template<
    MatrixAssemblyType Type,
    class KernelPolicy,
@@ -124,6 +154,16 @@ auto AssembleSparseMatrix(
    }
 }
 
+/**
+ * @brief Assemble a sparse matrix with the format's default application backend.
+ *
+ * @param[in] weak_form Weak form to assemble.
+ * @param[in] wf_ctx Field, space, and integration-domain bindings.
+ * @param[in] integration_rule Quadrature used to evaluate the form.
+ * @tparam Type Requested @ref MatrixAssemblyType.
+ * @tparam KernelPolicy Host or device assembly execution policy.
+ * @return An owning sparse matrix using the backend from @ref MakeDefaultBackendFor.
+ */
 template<
    MatrixAssemblyType Type,
    class KernelPolicy,
@@ -143,8 +183,20 @@ auto AssembleSparseMatrix(
 }
 
 /**
- * Construct a sparse matrix using coordinate selection and global insertions.
- * Policies choose their own Local/Global stages. RawCOO retains duplicates;
+ * @brief Construct a sparse matrix using coordinate selection and global insertions.
+ *
+ * @param[in] weak_form Weak form whose contributions are assembled.
+ * @param[in] wf_ctx Field, space, and integration-domain bindings.
+ * @param[in] integration_rule Quadrature used to evaluate the form.
+ * @param[in] backend Application backend stored in the canonical result;
+ * ignored for @c MatrixAssemblyType::RawCOO.
+ * @param[in] policy Coordinate-selection and insertion policy, or a @ref Compose result.
+ * @tparam Type Requested RawCOO-derived @ref MatrixAssemblyType.
+ * @tparam KernelPolicy Host or device assembly execution policy.
+ * @return An owning sparse matrix after applying @p policy to its contributions.
+ *
+ * Policies choose @c FilterStage::Local or @c FilterStage::Global stages.
+ * @c MatrixAssemblyType::RawCOO retains duplicates;
  * canonical formats reduce only after every policy has completed.
  */
 template<
@@ -200,7 +252,17 @@ auto AssembleSparseMatrix(
    }
 }
 
-/** Use the format's normal backend with an output-construction policy. */
+/**
+ * @brief Use the format's default backend with an output-construction policy.
+ *
+ * @param[in] weak_form Weak form to assemble.
+ * @param[in] wf_ctx Field, space, and integration-domain bindings.
+ * @param[in] integration_rule Quadrature used to evaluate the form.
+ * @param[in] policy Coordinate-selection and insertion policy, or a @ref Compose result.
+ * @tparam Type Requested RawCOO-derived @ref MatrixAssemblyType.
+ * @tparam KernelPolicy Host or device assembly execution policy.
+ * @return An owning selected matrix using the backend from @ref MakeDefaultBackendFor.
+ */
 template<
    MatrixAssemblyType Type,
    class KernelPolicy,
@@ -223,6 +285,17 @@ auto AssembleSparseMatrix(
       policy);
 }
 
+/**
+ * @brief Assemble element-self contributions with a supplied application backend.
+ *
+ * @param[in] weak_form Weak form supplying the element and facet contributions.
+ * @param[in] wf_ctx Field, space, and integration-domain bindings.
+ * @param[in] integration_rule Quadrature used to evaluate the form.
+ * @param[in] backend Application backend; ignored for @c MatrixAssemblyType::RawCOO.
+ * @tparam Type Requested @ref MatrixAssemblyType.
+ * @tparam KernelPolicy Host or device assembly execution policy.
+ * @return An owning sparse matrix containing the element-self blocks.
+ */
 template<
    MatrixAssemblyType Type,
    class KernelPolicy,
@@ -309,6 +382,16 @@ auto GenericElementBlockDiagonalAssembly(
    }
 }
 
+/**
+ * @brief Assemble element-self contributions with the format's default backend.
+ *
+ * @param[in] weak_form Weak form supplying the element and facet contributions.
+ * @param[in] wf_ctx Field, space, and integration-domain bindings.
+ * @param[in] integration_rule Quadrature used to evaluate the form.
+ * @tparam Type Requested @ref MatrixAssemblyType.
+ * @tparam KernelPolicy Host or device assembly execution policy.
+ * @return An owning matrix of element-self blocks, using @ref MakeDefaultBackendFor.
+ */
 template<
    MatrixAssemblyType Type,
    class KernelPolicy,

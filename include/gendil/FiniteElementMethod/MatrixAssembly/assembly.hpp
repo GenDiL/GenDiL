@@ -7,6 +7,9 @@
 // Coordinate selection and inserted-entry policies for RawCOO-derived outputs.
 #include "gendil/FiniteElementMethod/MatrixAssembly/outputconstruction.hpp"
 
+// Construct nodal or element block labels from finite-element spaces.
+#include "gendil/FiniteElementMethod/MatrixAssembly/blockids.hpp"
+
 // Select the matrix storage format and full or element-block assembly.
 #include "gendil/FiniteElementMethod/MatrixAssembly/matrixassemblytype.hpp"
 
@@ -35,3 +38,6 @@
 // Hypre-compatible CSR sparse assembly through RawCOO host sort/reduce finalization.
 #include "gendil/FiniteElementMethod/MatrixAssembly/HypreCSR/hyprecsrassembly.hpp"
 #endif
+
+// Build independent matrices from one weak form and reuse their assembly storage.
+#include "gendil/FiniteElementMethod/MatrixAssembly/preparedassembly.hpp"

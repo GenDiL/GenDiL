@@ -148,6 +148,109 @@ a policy enabling `local_facet_quadrature`. Assembly does not scan connectivity
 for this optional check. See [operator validation](../MatrixFreeOperators/GenericOperator/README.md#optional-quadrature-validation)
 for the policy and host/GPU usage.
 
+## Build several matrices together
+
+Use `AssembleSparseMatrices` when you need several matrices from the same weak
+form, such as the full matrix and matrices for Jacobi or block-Jacobi
+preconditioning. Their construction shares the finite-element evaluation.
+
+Pass your weak form `a`, the `context` describing its spaces and meshes, the
+quadrature `rules`, and one `Output` request per result. The returned matrices
+follow the request order. For a square problem on a DG space:
+
+```cpp
+using enum MatrixAssemblyType;
+auto block_ids = MakeElementBlockIds<KernelPolicy>(space);
+auto requests = Outputs(
+   Output<CSR>(),
+   Output<CSR>(DiagonalSelection{}),
+   Output<CSR>(BlockDiagonalSelection{block_ids}));
+auto [A, diagonal, blocks] = AssembleSparseMatrices<KernelPolicy>(
+   a,
+   context,
+   rules,
+   requests);
+```
+
+Here `block_ids` is a `SyncHostDeviceArray<GlobalIndex>` with one label per DoF.
+Equal labels place DoFs in the same block. `A` is the full matrix; `diagonal`
+contains its diagonal entries; `blocks` contains entries within those labeled
+blocks. Each result keeps the original dimensions and DoF numbering. These
+calls construct matrices; diagonal inversion or block factorization is a
+separate step.
+
+You can choose blocks from your finite-element space without constructing the
+labels yourself:
+
+| Helper | DoFs grouped together |
+| --- | --- |
+| `MakeNodalBlockIds<KernelPolicy>(space)` | All vector components at each node. For component-major numbering `[u0, u1, v0, v1]`, the groups are `{0, 2}` and `{1, 3}`. |
+| `MakeElementBlockIds<KernelPolicy>(space)` | All DoFs of each element, including every vector component. |
+
+For nodal blocks, vector components must use the same nodal grid within each
+mesh part. Shared H1 nodes are supported. Element blocks require DoFs that are
+not shared between elements, as in DG; component orders may differ. Both
+helpers support mixed mesh parts, preserve the algebraic numbering, and leave
+unused indices as separate singleton blocks. They require one-entry,
+unit-weight restrictions. Keep the returned labels alive during assembly or
+preparation. See [blockids.hpp](blockids.hpp) for the supported spaces and
+memory requirements. You can still supply your own labels for other disjoint
+groupings.
+
+Choose each result's format independently from RawCOO, COO, CSR, CSC, or
+optional HypreCSR. Use `Compose` to combine policies for one result and
+`Outputs` to request separate results. The default construction strategy is
+`AutoAssembly`; most callers can leave it unchanged. See the
+[advanced construction options](Generic/README.md#construction-strategies)
+for explicit strategy choices and custom policies.
+
+These APIs are available through `gendil.hpp`, or through
+[assemblyoutputs.hpp](assemblyoutputs.hpp) and
+[preparedassembly.hpp](preparedassembly.hpp).
+
+## Reassemble after coefficients change
+
+Use `PrepareAssembly` when you will rebuild the same matrices with new
+coefficient values. It takes the same inputs and requests as above and returns
+an object that keeps the matrix storage for repeated updates.
+
+Call `AssembleInto` to compute the values, then `GetOutputs` to access them:
+
+```cpp
+auto prepared = PrepareAssembly<KernelPolicy>(
+   a,
+   context,
+   rules,
+   requests);
+AssembleInto(prepared, a, context, rules);
+const auto& [A, diagonal, blocks] = GetOutputs(prepared);
+
+// Supply the same form with updated coefficient data.
+AssembleInto(prepared, updated_a, context, rules);
+// A, diagonal, and blocks now expose the updated values.
+```
+
+Preparation alone does not evaluate the form. Each `AssembleInto` replaces the
+previous values and reuses the existing matrix storage. Field values, geometry
+values, and restriction weights may also change. Keep the same form/context/rule
+C++ types, mesh connectivity, DoF numbering, and requested outputs. If those
+change, or you change boundary-DoF selections or block labels, prepare again.
+
+`GetOutputs` borrows the results: keep `prepared` alive while using them,
+and reacquire them if you move it. Do not update a preparation while another
+update or matrix application is using its results. Keep data referenced by your
+inputs alive and accessible throughout each call that uses it.
+
+When you are finished updating, transfer the matrices to the caller:
+
+```cpp
+auto matrices = ReleaseOutputs(std::move(prepared));
+// matrices owns the results; stop using prepared and the earlier borrowed results.
+```
+
+For how shared evaluation, output selection, and storage work internally, see
+the [assembly implementation guide](Generic/README.md).
+
 ## Default backends
 
 CPU assembly defaults BSR, SGBSR, COO, CSR, and CSC matrices to host backends.
