@@ -82,7 +82,7 @@ void AddRawCOOBlockEntries(
       IsActiveRawCOOOffset(
          raw_entry_base,
          block_entry_count,
-         static_cast< GlobalIndex >( coo_buffer.nnz_raw ) ),
+         coo_buffer.slot_map.SourceCapacity(coo_buffer.nnz_raw) ),
       "Raw COO emission received an inactive or out-of-range block offset." );
 
    const auto trial_component = typename TrialDescriptor::component{};
@@ -136,11 +136,16 @@ void AddRawCOOBlockEntries(
                            test_component,
                            test_dof.indices,
                            test_restriction_entry++ );
-                     const GlobalIndex raw_index =
+                     const GlobalIndex logical_slot =
                         raw_entry_base +
                         local_trial_entry * test_entry_count +
                         local_test_entry;
 
+                     GENDIL_VERIFY(
+                        logical_slot < coo_buffer.slot_map.SourceCapacity(coo_buffer.nnz_raw),
+                        "Raw COO logical slot exceeds its source capacity." );
+                     const GlobalIndex raw_index = coo_buffer.slot_map(logical_slot);
+                     if (raw_index == RawCOOInactiveOffset) { return; }
                      GENDIL_VERIFY(
                         raw_index < static_cast< GlobalIndex >( coo_buffer.nnz_raw ),
                         "Raw COO emission wrote past the allocated triplet buffer." );
@@ -200,7 +205,8 @@ template <
    typename TrialDofDescriptor,
    typename ElementVector,
    typename ValueType,
-   typename IndexType >
+   typename IndexType,
+   typename SlotMap >
 requires is_local_dof_descriptor_v<TrialDofDescriptor>
 GENDIL_HOST_DEVICE
 void AddOrientedRawCOOEntityBlockEntries(
@@ -214,7 +220,7 @@ void AddOrientedRawCOOEntityBlockEntries(
    const TrialDofDescriptor& reference_trial_dof,
    const ElementVector& reference_residual,
    const GlobalIndex entity_index,
-   RawCOOEntityBlockTarget<ValueType, IndexType>& target )
+   RawCOOEntityBlockTarget<ValueType, IndexType, SlotMap>& target )
 {
    using TrialDescriptor =
       std::remove_cvref_t<TrialDofDescriptor>;
@@ -227,7 +233,7 @@ void AddOrientedRawCOOEntityBlockEntries(
       IsActiveRawCOOOffset(
          raw_entry_base,
          target.block_entry_count,
-         static_cast<GlobalIndex>(target.nnz_raw)),
+         target.slot_map.SourceCapacity(target.nnz_raw)),
       "RawCOO face emission received an out-of-range block offset." );
 
    const auto native_trial_dof = OrientReferenceDofToNative(
@@ -285,10 +291,15 @@ void AddOrientedRawCOOEntityBlockEntries(
                            test_component,
                            native_test_dof.indices,
                            test_restriction_entry++ );
-                     const GlobalIndex raw_index = raw_entry_base +
+                     const GlobalIndex logical_slot = raw_entry_base +
                         local_trial_entry * test_entry_count +
                         local_test_entry;
 
+                     GENDIL_VERIFY(
+                        logical_slot < target.slot_map.SourceCapacity(target.nnz_raw),
+                        "RawCOO face logical slot exceeds its source capacity." );
+                     const GlobalIndex raw_index = target.slot_map(logical_slot);
+                     if (raw_index == RawCOOInactiveOffset) { return; }
                      GENDIL_VERIFY(
                         raw_index < static_cast<GlobalIndex>(target.nnz_raw),
                         "RawCOO face emission wrote past its target segment." );
@@ -339,7 +350,8 @@ template <
    typename TrialDofDescriptor,
    typename ElementVector,
    typename ValueType,
-   typename IndexType >
+   typename IndexType,
+   typename SlotMap >
 requires is_local_dof_descriptor_v< TrialDofDescriptor >
 GENDIL_HOST_DEVICE
 void AddSparseMatrixEntry(
@@ -349,7 +361,7 @@ void AddSparseMatrixEntry(
    const GlobalIndex & element_index,
    const TrialDofDescriptor & trial_dof,
    const ElementVector & y,
-   RawCOOAssemblyTarget< ValueType, IndexType > & coo_target )
+   RawCOOAssemblyTarget< ValueType, IndexType, SlotMap > & coo_target )
 {
    const GlobalIndex raw_entry_base =
       RawCOODiagonalBlockOffset( coo_target, element_index );
@@ -374,7 +386,8 @@ template <
    typename TrialDofDescriptor,
    typename ElementVector,
    typename ValueType,
-   typename IndexType >
+   typename IndexType,
+   typename SlotMap >
 requires is_local_dof_descriptor_v< TrialDofDescriptor >
 GENDIL_HOST_DEVICE
 void AddSparseMatrixEntry(
@@ -385,7 +398,7 @@ void AddSparseMatrixEntry(
    const FaceInfo & face_info,
    const TrialDofDescriptor & trial_dof,
    const ElementVector & y,
-   RawCOOAssemblyTarget< ValueType, IndexType > & coo_target )
+   RawCOOAssemblyTarget< ValueType, IndexType, SlotMap > & coo_target )
 {
    const GlobalIndex raw_entry_base =
       RawCOOOffdiagBlockOffset(

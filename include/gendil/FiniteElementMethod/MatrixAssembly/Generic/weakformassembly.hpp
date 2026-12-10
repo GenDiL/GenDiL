@@ -5,6 +5,8 @@
 #pragma once
 
 #include "gendil/prelude.hpp"
+#include "gendil/FiniteElementMethod/MatrixAssembly/outputconstruction.hpp"
+#include "gendil/FiniteElementMethod/MatrixAssembly/COO/rawcoooutputconstruction.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/BSR/bsrassembly.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/COO/cooassembly.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/CSC/cscassembly.hpp"
@@ -49,6 +51,7 @@ template<
    class WeakFormContext,
    class IntegrationRule,
    typename Backend >
+requires (!details::IsOutputPolicy<Backend>)
 auto AssembleSparseMatrix(
    const WeakForm& weak_form,
    const WeakFormContext& wf_ctx,
@@ -137,6 +140,87 @@ auto AssembleSparseMatrix(
       wf_ctx,
       integration_rule,
       MakeDefaultBackendFor< Type >( weak_form, wf_ctx ) );
+}
+
+/**
+ * Construct a sparse matrix using coordinate selection and global insertions.
+ * Policies choose their own Local/Global stages. RawCOO retains duplicates;
+ * canonical formats reduce only after every policy has completed.
+ */
+template<
+   MatrixAssemblyType Type,
+   class KernelPolicy,
+   class WeakForm,
+   class WeakFormContext,
+   class IntegrationRule,
+   class Backend,
+   class Policy>
+requires details::IsOutputPolicy<Policy>
+auto AssembleSparseMatrix(
+   const WeakForm& weak_form,
+   const WeakFormContext& wf_ctx,
+   const IntegrationRule& integration_rule,
+   Backend backend,
+   const Policy& policy)
+{
+   constexpr bool supported = Type == MatrixAssemblyType::RawCOO ||
+      Type == MatrixAssemblyType::COO || Type == MatrixAssemblyType::CSR ||
+      Type == MatrixAssemblyType::CSC
+#ifdef GENDIL_USE_HYPRE
+      || Type == MatrixAssemblyType::HypreCSR
+#endif
+      ;
+   static_assert(supported,
+      "Output construction policies support only RawCOO-derived formats.");
+   if constexpr (supported)
+   {
+      constexpr bool device = is_device_configuration_v<KernelPolicy>;
+      auto bound = details::BindOutputPolicies<device>(policy);
+      auto raw = GenericRawCOOAssembly<KernelPolicy>(
+         weak_form,
+         wf_ctx,
+         integration_rule,
+         bound);
+      raw = details::ApplyRawCOOOutputPolicies<KernelPolicy>(std::move(raw), bound);
+      if constexpr (Type == MatrixAssemblyType::RawCOO)
+      {
+         (void)backend;
+         return raw;
+      }
+      else if constexpr (Type == MatrixAssemblyType::COO)
+         return FinalizeRawCOOToCOO<KernelPolicy>(raw, std::move(backend));
+      else if constexpr (Type == MatrixAssemblyType::CSR)
+         return FinalizeRawCOOToCSR<KernelPolicy>(raw, std::move(backend));
+      else if constexpr (Type == MatrixAssemblyType::CSC)
+         return FinalizeRawCOOToCSC<KernelPolicy>(raw, std::move(backend));
+#ifdef GENDIL_USE_HYPRE
+      else if constexpr (Type == MatrixAssemblyType::HypreCSR)
+         return FinalizeRawCOOToHypreCSR<KernelPolicy>(raw, std::move(backend));
+#endif
+   }
+}
+
+/** Use the format's normal backend with an output-construction policy. */
+template<
+   MatrixAssemblyType Type,
+   class KernelPolicy,
+   class WeakForm,
+   class WeakFormContext,
+   class IntegrationRule,
+   class Policy>
+requires details::IsOutputPolicy<Policy>
+auto AssembleSparseMatrix(
+   const WeakForm& weak_form,
+   const WeakFormContext& wf_ctx,
+   const IntegrationRule& integration_rule,
+   const Policy& policy)
+{
+   return AssembleSparseMatrix<Type, KernelPolicy>(
+      weak_form,
+      wf_ctx,
+      integration_rule,
+      MakeDefaultBackendFor<Type>(weak_form, wf_ctx),
+      policy);
 }
 
 template<

@@ -4,6 +4,9 @@
 
 #pragma once
 
+// Coordinate selection and inserted-entry policies for RawCOO-derived outputs.
+#include "gendil/FiniteElementMethod/MatrixAssembly/outputconstruction.hpp"
+
 // Select the matrix storage format and full or element-block assembly.
 #include "gendil/FiniteElementMethod/MatrixAssembly/matrixassemblytype.hpp"
 

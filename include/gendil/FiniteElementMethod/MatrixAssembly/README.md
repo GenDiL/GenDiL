@@ -19,6 +19,128 @@ representation; canonical COO, CSR, and CSC finalization sorts and reduces it.
 See the [sparse matrix documentation](../../Algebra/SparseMatrixTypes/README.md)
 for ownership, views, synchronization, and matrix application.
 
+## Constructing constrained and selected matrices
+
+Output construction policies build a Dirichlet-constrained matrix, its diagonal,
+or disjoint diagonal blocks directly in a RawCOO-derived format. Prescribed DoF
+indices use the same algebraic numbering as the operator; matrix dimensions
+remain unchanged.
+
+```cpp
+auto essential = MakeEssentialDofs(num_dofs, boundary_indices);
+
+auto A_c = AssembleSparseMatrix<MatrixAssemblyType::CSR, KernelPolicy>(
+   a, context, rules, DirichletElimination{essential});
+
+UpdateDirichletRhs<KernelPolicy>(
+   essential, a, context, rules, b, prescribed_values, b_c);
+```
+
+Here `a` is the original linear left-hand-side form, and `b_c` is an already
+sized output vector. For an affine residual, pass `lhs(residual)`. The RHS helper
+also accepts an existing sized linear operator in place of the form, context,
+and rules. It uses the original operator's action to subtract constrained-column
+couplings from free equations; applying an eliminated or diagonal approximation
+would give the wrong correction. Only constrained entries of `prescribed_values`
+are consumed. Inputs are preserved, and `b_c` must not overlap the input vectors.
+
+`MakeEssentialDofs` copies a host span of indices, validates them, and treats
+duplicates as set membership. Its synchronized owner must remain alive and
+unmoved while a borrowing policy is used. Empty and fully constrained sets are
+supported. Dirichlet construction keeps free/free entries and replaces every
+constrained equation with a single unit diagonal, including missing diagonals.
+
+For Jacobi or block-Jacobi matrix construction:
+
+```cpp
+auto diagonal = AssembleSparseMatrix<MatrixAssemblyType::CSR, KernelPolicy>(
+   a, context, rules, DiagonalSelection{});
+
+// block_ids is a SyncHostDeviceArray<GlobalIndex>, one label per algebraic DoF.
+auto blocks = AssembleSparseMatrix<MatrixAssemblyType::CSR, KernelPolicy>(
+   a, context, rules, BlockDiagonalSelection{block_ids});
+
+auto constrained_diagonal =
+   AssembleSparseMatrix<MatrixAssemblyType::CSR, KernelPolicy>(
+      a, context, rules,
+      Compose(DiagonalSelection{}, DirichletElimination{essential}));
+```
+
+Block labels describe a disjoint partition and need not be consecutive. The
+label storage is borrowed and must remain alive, unmoved, and unchanged during
+assembly. These operations construct matrices; diagonal inversion and block
+factorization are separate. Dirichlet and block selection require square
+matrices with common row/column numbering. Diagonal selection also supports
+rectangular matrices.
+
+Policies work with RawCOO, COO, CSR, CSC, and optional HypreCSR. An explicit
+backend can precede the policy argument. Existing BSR/SGBSR assembly and
+`GenericElementBlockDiagonalAssembly` use separate paths; element-self
+contributions are not a general algebraic block partition.
+
+### Custom policies and composition
+
+A custom policy declares its execution stage and a pure coordinate predicate:
+
+```cpp
+struct KeepUpperTriangle
+{
+   static constexpr auto stage = FilterStage::Local;
+
+   GENDIL_HOST_DEVICE bool Keep(GlobalIndex row, GlobalIndex col) const
+   {
+      return row <= col;
+   }
+};
+```
+
+`Local` evaluates on resolved algebraic coordinates before numerical emission,
+after restriction expansion. The structural pass allocates only retained
+triplets and maps each original logical slot to its destination. Different
+source slots retain separate contributions even when they share a coordinate.
+Repeated weak-form contributions still accumulate in their corresponding slots.
+The mapping metadata scales with the original logical slots; this selection
+does not itself avoid dense finite-element probing.
+
+Internally, local assembly captures a prepared `RawCOOAssemblyEntryMap` directly.
+Its `HostDevicePointer<const GlobalIndex>` borrows immutable metadata owned by
+the scoped emission plan. Preparation makes only the selected execution-space
+pointer ready, and assembly completes device work before releasing that storage.
+Partition slices retain their destinations in the complete triplet buffer.
+
+`Global` filters the completed, unsorted RawCOO stream. A global policy may also
+provide both `InsertedEntryCount()` and `InsertedEntry(k)`, whose result has
+`row`, `col`, and `value` members. Those entries are appended once after that
+policy filters the stream, and bypass its own predicate. Dirichlet uses this
+pair to insert one unit diagonal per unique constrained DoF. Original duplicate
+contributions remain duplicated until canonical finalization; RawCOO output
+itself is not reduced.
+
+`InsertedEntryCount()` is called on the host to allocate the output, including
+for device execution. Store its count as host-readable metadata in the bound
+view; this method must not dereference device-only arrays. `Keep` and
+`InsertedEntry(k)` execute in the selected kernel memory space.
+
+`Compose` applies policies left to right and requires all local stages before
+all global stages. Nested compositions flatten, and an empty composition keeps
+the original output. Local predicates combine with logical AND. Global stages
+each filter the current stream and then append their entries; subsequent stages
+can therefore filter earlier insertions. In particular, repeating Dirichlet
+elimination keeps unit diagonals rather than adding them twice. A custom later
+policy can also remove constrained diagonals, so composition order matters.
+
+Execution views must be kernel-copyable and reference accessible storage.
+Built-in policies bind synchronized data automatically. Custom descriptors can
+provide an ADL-visible `BindOutputPolicy<OnDevice>(policy)` returning such a view;
+otherwise the policy is copied unchanged. Binding must preserve the declared
+stage. Keep referenced storage stable for the call, and do not make predicates
+depend on evaluation order or mutable state.
+
+Global filtering still precedes duplicate reduction. This interface does not
+threshold fully summed matrix values. Device filtering uses device scans when
+available; the fallback scans only integer selection metadata on the host and
+keeps predicate evaluation and triplet fills in the selected execution space.
+
 For local interior facets, compatible tangential quadrature is a precondition.
 To check it explicitly before assembly, call
 `ValidateOperator(weak_form, weak_form_context, integration_rule, checks)` with

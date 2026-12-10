@@ -16,6 +16,15 @@
 namespace gendil
 {
 
+namespace details {
+/** Unfiltered assembly keeps its direct logical-slot indexing. */
+struct RawCOOIdentitySlotMap
+{
+   GENDIL_HOST_DEVICE GlobalIndex operator()(GlobalIndex slot) const { return slot; }
+   GENDIL_HOST_DEVICE GlobalIndex SourceCapacity(GlobalIndex stored) const { return stored; }
+};
+} // namespace details
+
 /**
  * Move-only owner of the offsets used by RawCOO finite-element assembly.
  */
@@ -88,10 +97,13 @@ struct RawCOOAssemblyLayoutView
 /**
  * Device-copyable assembly payload combining mutable triplets with read-only
  * assembly offsets. It owns nothing and must not outlive either source view.
+ * slot_map converts logical block slots into stored destinations; its default
+ * identity mapping keeps the unfiltered direct-index path.
  */
 template <
    typename ValueType = Real,
-   typename IndexType = GlobalIndex >
+   typename IndexType = GlobalIndex,
+   typename SlotMap = details::RawCOOIdentitySlotMap >
 struct RawCOOAssemblyTarget
 {
    using value_type = std::remove_const_t< ValueType >;
@@ -110,6 +122,8 @@ struct RawCOOAssemblyTarget
    offset_type block_entry_count = 0;
    const offset_type * diagonal_offsets = nullptr;
    const offset_type * offdiag_offsets = nullptr;
+
+   [[no_unique_address]] SlotMap slot_map{};
 };
 
 /**
@@ -165,8 +179,9 @@ inline RawCOOEntityBlockLayout MakeRawCOOEntityBlockLayout(
 /**
  * @brief Borrowed, device-copyable target for a uniform entity-block segment.
  *
- * The row, column, and value pointers address one contiguous slice of a RawCOO
- * triplet buffer.  Entity @c i starts at RawCOOEntityBlockOffset(target, i).
+ * With the identity map, pointers address one contiguous RawCOO slice. With a
+ * compact map they address the complete retained buffer, and logical entity
+ * offsets must be resolved through slot_map before accessing storage.
  * The matrix dimensions describe the complete monolithic matrix, not merely
  * the local block represented by this slice.
  *
@@ -176,7 +191,8 @@ inline RawCOOEntityBlockLayout MakeRawCOOEntityBlockLayout(
  */
 template <
    typename ValueType = Real,
-   typename IndexType = GlobalIndex >
+   typename IndexType = GlobalIndex,
+   typename SlotMap = details::RawCOOIdentitySlotMap >
 struct RawCOOEntityBlockTarget
 {
    /// Unqualified scalar type stored in the value array.
@@ -206,8 +222,10 @@ struct RawCOOEntityBlockTarget
    /// Number of semantic entities represented by this target.
    GlobalIndex num_entities = 0;
 
-   /// Number of consecutive RawCOO entries reserved for each entity.
+   /// Number of logical source slots for each entity, before selection.
    GlobalIndex block_entry_count = 0;
+
+   [[no_unique_address]] SlotMap slot_map{};
 };
 
 /**
@@ -269,19 +287,23 @@ struct PartitionRawCOOAssemblyTargets
  * @param layout Metadata describing the entities and per-entity block size.
  * @return A device-copyable target borrowing the triplet slice's storage.
  *
- * The triplet slice must have exactly @c layout.nnz_raw entries.  A verification
- * failure is reported when the capacities disagree.  The returned target must
+ * The slot map's logical capacity must equal @c layout.nnz_raw; the identity
+ * map uses the triplet slice's capacity. The returned target must
  * not outlive or be used after moving the storage referenced by @p triplets.
  */
-template<typename ValueType, typename IndexType>
+template<
+   typename ValueType,
+   typename IndexType,
+   typename SlotMap = details::RawCOOIdentitySlotMap>
 auto MakeRawCOOEntityBlockTarget(
    const RawCOOTripletView<ValueType, IndexType> triplets,
-   const RawCOOEntityBlockLayout layout )
+   const RawCOOEntityBlockLayout layout,
+   const SlotMap slot_map = {} )
 {
    GENDIL_VERIFY(
-      static_cast<GlobalIndex>(triplets.nnz_raw) == layout.nnz_raw,
+      slot_map.SourceCapacity(static_cast<GlobalIndex>(triplets.nnz_raw)) == layout.nnz_raw,
       "RawCOO entity target and layout capacities disagree." );
-   return RawCOOEntityBlockTarget<ValueType, IndexType>{
+   return RawCOOEntityBlockTarget<ValueType, IndexType, SlotMap>{
       triplets.num_rows,
       triplets.num_cols,
       triplets.nnz_raw,
@@ -289,14 +311,15 @@ auto MakeRawCOOEntityBlockTarget(
       triplets.cols,
       triplets.values,
       layout.num_entities,
-      layout.block_entry_count };
+      layout.block_entry_count,
+      slot_map };
 }
 
 /**
- * @brief Return the first RawCOO entry reserved for an entity.
+ * @brief Return the first logical RawCOO slot reserved for an entity.
  *
- * The returned offset is relative to the beginning of @p target's triplet
- * slice and equals @p entity_index times @c target.block_entry_count.
+ * The returned logical offset equals entity_index * block_entry_count. Resolve
+ * it through the slot map before using it as a physical triplet index.
  *
  * @param target Entity-block target whose segment is being indexed.
  * @param entity_index Zero-based entity index within @p target.
@@ -305,10 +328,13 @@ auto MakeRawCOOEntityBlockTarget(
  * A verification failure is reported for an out-of-range entity or an
  * unrepresentable offset product.
  */
-template<typename ValueType, typename IndexType>
+template<
+   typename ValueType,
+   typename IndexType,
+   typename SlotMap>
 GENDIL_HOST_DEVICE
 GlobalIndex RawCOOEntityBlockOffset(
-   const RawCOOEntityBlockTarget<ValueType, IndexType>& target,
+   const RawCOOEntityBlockTarget<ValueType, IndexType, SlotMap>& target,
    const GlobalIndex entity_index )
 {
    GENDIL_VERIFY(
@@ -324,13 +350,15 @@ GlobalIndex RawCOOEntityBlockOffset(
 template <
    typename ValueType,
    typename IndexType,
-   typename LayoutIndexType >
+   typename LayoutIndexType,
+   typename SlotMap = details::RawCOOIdentitySlotMap >
 auto MakeRawCOOAssemblyTarget(
    const RawCOOTripletView< ValueType, IndexType > triplets,
-   const RawCOOAssemblyLayoutView< LayoutIndexType > layout )
+   const RawCOOAssemblyLayoutView< LayoutIndexType > layout,
+   const SlotMap slot_map = {} )
 {
    GENDIL_VERIFY(
-      static_cast<RawCOOAssemblyLayout::offset_type>(triplets.nnz_raw) ==
+      slot_map.SourceCapacity(static_cast<GlobalIndex>(triplets.nnz_raw)) ==
          layout.nnz_raw,
       "RawCOO triplet buffer and assembly layout capacities disagree.");
    GENDIL_VERIFY(
@@ -338,7 +366,7 @@ auto MakeRawCOOAssemblyTarget(
          layout.block_entry_count <= layout.nnz_raw,
       "RawCOO assembly layout block capacity exceeds its triplet capacity.");
 
-   return RawCOOAssemblyTarget< ValueType, IndexType >{
+   return RawCOOAssemblyTarget< ValueType, IndexType, SlotMap >{
       triplets.num_rows,
       triplets.num_cols,
       triplets.nnz_raw,
@@ -349,7 +377,8 @@ auto MakeRawCOOAssemblyTarget(
       layout.num_faces,
       layout.block_entry_count,
       layout.diagonal_offsets,
-      layout.offdiag_offsets };
+      layout.offdiag_offsets,
+      slot_map };
 }
 
 /// Return a host read view, synchronizing both layout arrays to host as needed.
@@ -530,10 +559,13 @@ inline GlobalIndex RawCOOFaceOffsetArrayIndex(
       "RawCOO face offset array index overflow." );
 }
 
-template < typename ValueType, typename IndexType >
+template <
+   typename ValueType,
+   typename IndexType,
+   typename SlotMap >
 GENDIL_HOST_DEVICE
 GlobalIndex RawCOODiagonalBlockOffset(
-   const RawCOOAssemblyTarget< ValueType, IndexType > & coo_target,
+   const RawCOOAssemblyTarget< ValueType, IndexType, SlotMap > & coo_target,
    const GlobalIndex element_index )
 {
    GENDIL_VERIFY(
@@ -542,10 +574,14 @@ GlobalIndex RawCOODiagonalBlockOffset(
    return coo_target.diagonal_offsets[element_index];
 }
 
-template < typename ValueType, typename IndexType, typename FaceInfo >
+template <
+   typename ValueType,
+   typename IndexType,
+   typename SlotMap,
+   typename FaceInfo >
 GENDIL_HOST_DEVICE
 GlobalIndex RawCOOOffdiagBlockOffset(
-   const RawCOOAssemblyTarget< ValueType, IndexType > & coo_target,
+   const RawCOOAssemblyTarget< ValueType, IndexType, SlotMap > & coo_target,
    const GlobalIndex element_index,
    const FaceInfo & face_info )
 {
