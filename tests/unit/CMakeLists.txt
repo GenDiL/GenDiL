@@ -272,6 +272,7 @@ gendil_add_non_nvcc_test(test-raw-coo-assembly test-raw-coo-assembly.cpp)
 # Output construction shares one RawCOO path across canonical formats.
 gendil_add_test(test-output-construction test-output-construction.cpp)
 gendil_add_non_nvcc_test(test-output-construction-assembly test-output-construction-assembly.cpp)
+gendil_add_test(test-prepared-assembly-maps test-prepared-assembly-maps.cpp)
 gendil_add_non_nvcc_test(test-output-construction-admission-controls test-output-construction-rejections.cpp)
 if(TARGET test-output-construction-admission-controls)
   foreach(policy_case RANGE 1 10)
