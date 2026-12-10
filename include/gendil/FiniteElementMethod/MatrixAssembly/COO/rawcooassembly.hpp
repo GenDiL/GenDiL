@@ -708,7 +708,7 @@ auto MakePartitionRawCOOTargetBundle(
    GENDIL_VERIFY(
       next_offset == slot_map.SourceCapacity(triplets.nnz_raw),
       "Partition RawCOO targets do not cover the allocated triplet buffer.");
-   return PartitionRawCOOAssemblyTargets{
+   return PartitionAssemblyTargets{
       cells,
       boundaries,
       interiors};

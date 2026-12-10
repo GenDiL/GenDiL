@@ -256,19 +256,19 @@ struct RawCOOInteriorFaceTargets
 };
 
 /**
- * @brief Collect all RawCOO targets required by partition assembly kernels.
+ * @brief Collect the output targets required by partition assembly kernels.
  *
  * @c cells is ordered like the partition's cell parts, @c boundaries like its
  * boundary-face parts, and @c interiors like its interior-face parts.  Each
  * interior entry is a RawCOOInteriorFaceTargets aggregate containing the four
  * directed side combinations.
  *
- * The contained targets are non-owning views into a single monolithic RawCOO
- * triplet buffer.  The bundle may be copied into device kernels, but it must
- * not outlive or be used after moving the underlying buffer.
+ * Targets may address a RawCOO contribution stream or dispatch each weighted
+ * contribution to several prepared outputs. The kernel borrows one selected
+ * target at a time; the enclosing tuples remain in host orchestration.
  */
 template<class CellTargets, class BoundaryTargets, class InteriorTargets>
-struct PartitionRawCOOAssemblyTargets
+struct PartitionAssemblyTargets
 {
    /// Tuple of targets for cell-part batches.
    CellTargets cells;
@@ -279,6 +279,10 @@ struct PartitionRawCOOAssemblyTargets
    /// Tuple of four-block target groups for interior-face-part batches.
    InteriorTargets interiors;
 };
+
+// Preserve the existing RawCOO spelling while allowing arbitrary format targets.
+template<class Cells, class Boundaries, class Interiors>
+using PartitionRawCOOAssemblyTargets = PartitionAssemblyTargets<Cells, Boundaries, Interiors>;
 
 /**
  * @brief Bind an entity-block layout to a borrowed RawCOO triplet slice.
