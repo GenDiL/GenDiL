@@ -40,6 +40,100 @@ prescribed data alive while using an operator.
 initialize that output before direct evaluation. For sparse assembly formats
 and their restrictions, see the [assembly guide](../../MatrixAssembly/README.md).
 
+## Prescribing Dirichlet values at nodes
+
+Use `UpdateDirichletRhs` to construct the right-hand side for strong Dirichlet
+elimination. These overloads are available through
+`gendil/FiniteElementMethod/MatrixFreeOperators/dirichletrhs.hpp` or the
+matrix-free umbrella header. A coordinate coefficient lets you prescribe
+boundary data without first filling a vector of nodal values:
+
+```cpp
+// One-dimensional physical coordinates.
+auto g = MakeCoefficient<"dirichlet", PhysicalCoordinates>(
+    [] GENDIL_HOST_DEVICE (const std::array<Real, 1>& x) { return x[0] * x[0]; });
+
+// essential contains constrained algebraic DoF indices; b_c is pre-sized.
+UpdateDirichletRhs<SerialKernelConfiguration>(
+    essential, form, context, rules, b, g, b_c);
+```
+
+The coefficient is sampled at constrained **finite-element nodes** in physical
+coordinates. Those samples define a discrete lifting: its free DoFs are zero,
+and the original operator evaluates it at the operator's quadrature points.
+Thus the lifting uses the finite-element interpolant of `g`, which need not
+equal the analytic function between nodes. For constrained indices $C$,
+the result is $b_{c,i}=g_i$ on $C$ and
+$b_{c,i}=b_i-(A\bar g)_i$ elsewhere, where $\bar g$ is that discrete lifting.
+The matrix must receive the corresponding row/column elimination separately.
+
+To reuse prescribed values with several operators or right-hand sides, build
+them separately:
+
+```cpp
+Vector prescribed(essential.NumDofs());
+InterpolateEssentialValues<SerialKernelConfiguration>(
+    essential, trial_space, g, prescribed);
+UpdateDirichletRhs<SerialKernelConfiguration>(
+    essential, form, context, rules, b, prescribed, b_c);
+```
+
+`InterpolateEssentialValues` overwrites its pre-sized output, setting free DoFs
+to zero. It never calls `g` at free nodes. Shared H1 nodes use a deterministic
+representative; their other essential proposals must agree, which debug builds
+check with a scale-aware floating-point tolerance. Repeated calls rebuild
+ownership metadata and can use updated geometry or coefficient data.
+
+Use `MakeVectorCoefficient<"dirichlet", PhysicalCoordinates>` for a vector space;
+the return value must have the space's component count. Scalar and componentwise
+vector tensor-product nodal spaces, including compatible mixed parts, are
+supported. Restrictions must map each local node to one global DoF with unit
+weight. Signed, weighted, multi-entry, and nonnodal restrictions are rejected.
+Free gaps in algebraic numbering remain zero; each constrained index must have
+a nodal representative, and aliases between vector components are rejected.
+
+Coefficients may request any combination of `PhysicalCoordinates`,
+`ReferenceCoordinates`, `ElementIndex`, `Jacobian`, `JacobianDeterminant`, and
+`JacobianInverse`, in the declared argument order. Repeated tags are allowed.
+An empty input list supports constants or captured parameters without requiring
+an unused coordinate argument:
+
+```cpp
+const Real time = 0.5;
+auto g = MakeCoefficient<"dirichlet">(
+    [time] GENDIL_HOST_DEVICE () { return 2 * time + 1; });
+InterpolateEssentialValues<SerialKernelConfiguration>(
+    essential, trial_space, g, prescribed);
+```
+
+Reference coordinates and Jacobians belong to the cell containing the node.
+`ElementIndex` is local to each homogeneous mesh part, so different mixed parts
+may both contain element zero. Determinant and inverse inputs require a
+supported Jacobian representation. Geometry and derived quantities are evaluated
+only when requested. All cell representations of a shared essential DoF must
+still prescribe compatible values, even when their input coordinates or
+Jacobians differ.
+
+Field inputs, facet-dependent inputs such as `InverseNormalCellSize`, and
+`QuadraturePointIndex` are rejected. This interpolation call has neither bound
+field values nor a selected facet; its nodes do not index the operator's
+quadrature rule.
+
+The coefficient-taking RHS overload requires exactly one callable input field
+and obtains its space from the context. For multiple named inputs, supply the
+prescribed DoF vector explicitly. Both overloads require a strictly linear,
+square form matching the essential extent; use `lhs(residual)` when extracting
+the linear part of an affine form. Pre-size `b_c` to the same extent as `b` and
+keep its storage disjoint from the input vectors. The RHS operation preserves
+its inputs and fully replaces `b_c`.
+
+The kernel policy selects CPU or GPU execution. Geometry, restriction data,
+output storage, and captured coefficient data must be accessible in that
+execution space, and GPU functions must be device-callable. Ownership planning
+may transfer integer metadata to the host; coefficient and geometry evaluation
+stay in the selected execution space. The helper completes device work before
+returning. It does not discover boundary DoFs or construct weak boundary loads.
+
 ## Optional quadrature validation
 
 Local interior-facet execution requires corresponding tangential quadrature
@@ -213,6 +307,8 @@ acquired only when the form requires it.
 ## Source map
 
 - [Operator construction and invocation](genericoperator.hpp).
+- [Weak-form Dirichlet RHS lifting](../dirichletrhs.hpp).
+- [Prescribed nodal-value interpolation](../essentialvalues.hpp).
 - [Facet contexts and canonical local trace access](Context/facetcontext.hpp).
 - [Global trace access](Context/facetsides.hpp),
   [stored normals](Context/facetnormal.hpp), and

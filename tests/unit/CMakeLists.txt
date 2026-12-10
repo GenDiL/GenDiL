@@ -268,6 +268,89 @@ gendil_add_non_nvcc_test(test-csc-matrix test-csc-matrix.cpp)
 gendil_add_non_nvcc_test(test-sparse-matrix-apply-arithmetic test-sparse-matrix-apply-arithmetic.cpp)
 gendil_add_non_nvcc_test(test-sparse-matrix-apply-add test-sparse-matrix-apply-add.cpp)
 gendil_add_non_nvcc_test(test-raw-coo-assembly test-raw-coo-assembly.cpp)
+
+gendil_add_test(test-dirichlet-rhs test-dirichlet-rhs.cpp)
+gendil_add_non_nvcc_test(test-dirichlet-rhs-weakform test-dirichlet-rhs-rejections.cpp)
+if(TARGET test-dirichlet-rhs-weakform)
+  foreach(rhs_case RANGE 1 5)
+    set(rhs_target test-dirichlet-rhs-reject-${rhs_case})
+    gendil_add_target_compile_failure_test(${rhs_target}
+      test-dirichlet-rhs-rejections.cpp
+      "Dirichlet RHS weak-form lifting requires a strictly linear left-hand-side form")
+    target_compile_definitions(${rhs_target}-probe PRIVATE GENDIL_DIRICHLET_RHS_REJECT_CASE=${rhs_case})
+  endforeach()
+endif()
+
+gendil_add_test(test-essential-values test-essential-values.cpp)
+# Exercise shared-node consistency checks even in a Release test build.
+gendil_add_test(test-essential-values-debug test-essential-values.cpp)
+target_compile_options(test-essential-values-debug PRIVATE -UNDEBUG)
+foreach(essential_case RANGE 1 16)
+  if(essential_case EQUAL 1 OR essential_case EQUAL 2 OR essential_case EQUAL 11
+     OR essential_case EQUAL 12 OR essential_case EQUAL 13)
+    set(essential_diagnostic "Essential-value interpolation requires a scalar or vector coefficient with supported nodal inputs.")
+  elseif(essential_case EQUAL 3 OR essential_case EQUAL 6 OR essential_case EQUAL 14)
+    set(essential_diagnostic "Essential-value coefficient result does not match the finite-element space.")
+  elseif(essential_case EQUAL 4 OR essential_case EQUAL 5)
+    set(essential_diagnostic "Essential-value coefficient shape does not match the finite-element space.")
+  elseif(essential_case EQUAL 10)
+    set(essential_diagnostic "Essential-value interpolation requires tensor-product nodal elements.")
+  elseif(essential_case EQUAL 15 OR essential_case EQUAL 16)
+    set(essential_diagnostic "Essential-value interpolation requires a supported Jacobian representation for determinant or inverse inputs.")
+  else()
+    set(essential_diagnostic "Essential-value interpolation requires one-entry unit-weight nodal restrictions.")
+  endif()
+  set(essential_target test-essential-values-reject-${essential_case})
+  gendil_add_target_compile_failure_test(${essential_target}
+    test-essential-values.cpp "${essential_diagnostic}")
+  target_compile_definitions(${essential_target}-probe PRIVATE GENDIL_ESSENTIAL_VALUES_REJECT_CASE=${essential_case})
+endforeach()
+foreach(mode extent essential-extent gap cross-component aliases aliases-nonfinite element-aliases)
+  if(mode STREQUAL "extent" OR mode STREQUAL "essential-extent")
+    set(essential_diagnostic "Essential-value interpolation requires matching algebraic extents.")
+  elseif(mode STREQUAL "gap")
+    set(essential_diagnostic "An essential DoF has no nodal representative.")
+  elseif(mode STREQUAL "cross-component")
+    set(essential_diagnostic "Essential-value interpolation rejects aliases between vector components.")
+  else()
+    set(essential_diagnostic "Essential-value interpolation proposals disagree.")
+  endif()
+  add_test(NAME test-essential-values-reject-${mode}
+    COMMAND ${CMAKE_COMMAND}
+      -DTEST_PROGRAM=$<TARGET_FILE:test-essential-values-debug>
+      -DMODE=${mode} "-DEXPECTED_TEXT=${essential_diagnostic}"
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/expect_runtime_failure.cmake)
+endforeach()
+
+gendil_add_non_nvcc_test(test-dirichlet-coordinate-rhs test-dirichlet-coordinate-rhs.cpp)
+if(TARGET test-dirichlet-coordinate-rhs)
+  foreach(mode rhs-extent operator-extent)
+    if(mode STREQUAL "rhs-extent")
+      set(coordinate_diagnostic "Dirichlet RHS lifting requires matching vector extents.")
+    else()
+      set(coordinate_diagnostic "Dirichlet RHS lifting requires a square operator matching the essential DoF extent.")
+    endif()
+    add_test(NAME test-dirichlet-coordinate-rhs-reject-${mode}
+      COMMAND ${CMAKE_COMMAND}
+        -DTEST_PROGRAM=$<TARGET_FILE:test-dirichlet-coordinate-rhs>
+        -DMODE=${mode} "-DEXPECTED_TEXT=${coordinate_diagnostic}"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/expect_runtime_failure.cmake)
+  endforeach()
+  foreach(coordinate_case RANGE 1 6)
+    if(coordinate_case EQUAL 3)
+      set(coordinate_diagnostic "Nodal Dirichlet RHS lifting requires exactly one callable input field")
+    elseif(coordinate_case EQUAL 6)
+      set(coordinate_diagnostic "Essential-value interpolation requires a scalar or vector coefficient with supported nodal inputs.")
+    else()
+      set(coordinate_diagnostic "Dirichlet RHS weak-form lifting requires a strictly linear left-hand-side form")
+    endif()
+    set(coordinate_target test-dirichlet-coordinate-rhs-reject-${coordinate_case})
+    gendil_add_target_compile_failure_test(${coordinate_target}
+      test-dirichlet-coordinate-rhs.cpp "${coordinate_diagnostic}")
+    target_compile_definitions(${coordinate_target}-probe PRIVATE GENDIL_COORDINATE_RHS_REJECT_CASE=${coordinate_case})
+  endforeach()
+endif()
+
 gendil_add_test(
   test-device-sparse-finalization
   test-device-sparse-finalization.cpp
