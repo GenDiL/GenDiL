@@ -51,9 +51,8 @@
 // Allocation-free heterogeneous tuple composition of rectangular vector maps.
 #include "gendil/Algebra/blockvectormap.hpp"
 
-// Prescribed algebraic DoF sets and Dirichlet right-hand-side lifting.
-#include "gendil/Algebra/Constraints/essentialdofs.hpp"
-#include "gendil/Algebra/Constraints/dirichletrhs.hpp"
+// Essential DoF sets, Dirichlet RHS lifting, and constrained linear actions.
+#include "gendil/Algebra/Constraints/constraints.hpp"
 
 // The supported sparse matrix types.
 #include "gendil/Algebra/SparseMatrixTypes/sparsematrixtypes.hpp"

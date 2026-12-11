@@ -63,5 +63,8 @@
 // Dirichlet RHS lifting from a linear weak form and prescribed nodal data.
 #include "dirichletrhs.hpp"
 
+// Strong prescribed-value equations for linear, affine, and nonlinear residuals.
+#include "dirichletresidualoperator.hpp"
+
 // Customization interface for native local-operator preparation and application.
 #include "GenericOperator/localoperatorcontract.hpp"

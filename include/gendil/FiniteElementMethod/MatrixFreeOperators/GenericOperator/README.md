@@ -145,6 +145,63 @@ may transfer integer metadata to the host; coefficient and geometry evaluation
 stay in the selected execution space. The helper completes device work before
 returning. It does not discover boundary DoFs or construct weak boundary loads.
 
+## Strong Dirichlet operator and residual actions
+
+For a linear system, wrap the original matrix-free operator and construct the
+RHS separately. The wrapper accepts a strictly linear form, including a frozen
+linearization whose dependence on its input is known to be linear:
+
+```cpp
+auto A = MakeWeakFormResidualOperator<KernelPolicy>(a, context, rules);
+auto constrained = MakeDirichletOperator<KernelPolicy>(essential, A);
+UpdateDirichletRhs<KernelPolicy>(essential, A, b, prescribed, b_c);
+Apply(constrained, x, y); // y = P A P x + Q x
+```
+
+Here `P` selects free DoFs and `Q` selects essential DoFs. Essential equations
+have unit diagonals. The same wrapper accepts known-linear matrix types,
+including BSR and SGBSR. It applies an eliminated action without changing the
+original operator or stored matrices.
+
+For an affine or nonlinear **residual**, substitute prescribed values before
+evaluating the free equations:
+
+```cpp
+InterpolateEssentialValues<KernelPolicy>(essential, space, g, prescribed);
+auto R = MakeWeakFormResidualOperator<KernelPolicy>(residual, context, rules);
+auto constrained_residual = MakeDirichletResidualOperator<KernelPolicy>(
+   essential, R, prescribed);
+Apply(constrained_residual, x, residual_values);
+```
+
+The result is `P R(P x + Q prescribed) + Q (x - prescribed)`. Thus free
+equations see the prescribed boundary state even when the current iterate's
+essential entries differ from it. Each essential equation is `x[i]-prescribed[i]`.
+The original residual must include its loads with their residual signs; do not
+also perform RHS lifting. For `R(x)=A*x-b`, this agrees with `A_c*x-b_c` from the
+linear-system interface. With fixed prescribed data, its derivative is
+`P R'(P x + Q prescribed) P + Q`; derivative construction is separate.
+
+The residual wrapper accepts `GenericOperator` instances with callable inputs,
+including linear, affine, and nonlinear forms. It takes a prescribed **vector**;
+use the nodal helper above to evaluate a coefficient. Prescribed free entries
+are ignored, and borrowed prescribed values may be updated between calls.
+
+Both wrappers require a square operator with the essential set's full extent
+and common trial/test numbering. Lvalue operators and prescribed vectors are
+borrowed; rvalues are owned. The essential owner is always borrowed. Keep all
+borrowed objects alive and unmoved. Output storage must not overlap input or
+prescribed storage. Replacement and `ApplyAdd` are supported. Each instance
+reuses two work vectors, cannot be applied concurrently, and completes device
+work before returning. Empty sets leave the original action unchanged; fully
+constrained sets skip it. Constraints act on the complete operator, so shared
+nodes and repeated facet contributions do not duplicate the constraint equations.
+
+Include [`dirichletoperator.hpp`](../../../Algebra/Constraints/dirichletoperator.hpp)
+for the linear wrapper and
+[`dirichletresidualoperator.hpp`](../dirichletresidualoperator.hpp) for the residual
+wrapper, or use the corresponding umbrella headers.
+
 ## Optional quadrature validation
 
 Local interior-facet execution requires corresponding tangential quadrature

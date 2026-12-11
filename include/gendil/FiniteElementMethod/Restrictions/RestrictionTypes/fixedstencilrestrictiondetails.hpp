@@ -94,11 +94,11 @@ consteval std::size_t FixedStencilEntriesPerElement()
       {
          if ( count > std::numeric_limits< std::size_t >::max() - total )
          {
-            return std::pair{ std::size_t{ 0 }, false };
+            return std::pair< std::size_t, bool >{ 0, false };
          }
          total += count;
       }
-      return std::pair{ total, true };
+      return std::pair< std::size_t, bool >{ total, true };
    }();
    static_assert( result.second,
       "Fixed-stencil row-entry total overflows size_t." );
@@ -130,11 +130,11 @@ consteval std::size_t FixedStencilRowEntryOffset()
          const std::size_t count = Stencil::row_entry_counts[row];
          if ( count > std::numeric_limits< std::size_t >::max() - offset )
          {
-            return std::pair{ std::size_t{ 0 }, false };
+            return std::pair< std::size_t, bool >{ 0, false };
          }
          offset += count;
       }
-      return std::pair{ offset, true };
+      return std::pair< std::size_t, bool >{ offset, true };
    }();
    static_assert( result.second,
       "Fixed-stencil row-entry prefix overflows size_t." );

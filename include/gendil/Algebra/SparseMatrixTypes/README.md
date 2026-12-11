@@ -108,6 +108,41 @@ also forward explicitly to a CSR backend. See
 [matrix assembly](../../FiniteElementMethod/MatrixAssembly/README.md) and
 [vendor backends](VendorSparse/README.md) for supported configurations.
 
+## Applying strong Dirichlet conditions
+
+Use `MakeDirichletOperator` to solve with strong Dirichlet conditions while
+keeping an existing matrix's storage and backend. Supply the essential DoF set
+and the original square matrix; the result applies the constrained linear map.
+This includes BSR and SGBSR:
+
+```cpp
+auto constrained = MakeDirichletOperator<KernelPolicy>(essential, A);
+UpdateDirichletRhs<KernelPolicy>(essential, A, b, g, b_c);
+Apply(constrained, x, y);       // y = A_c x
+ApplyAdd(constrained, x, y);    // y += A_c x
+```
+
+The wrapper zeros essential input coordinates before applying `A`, retains the
+free output equations, and supplies `x[i]` on essential equations. Use the
+**original** `A` for RHS lifting. The wrapper does not modify stored matrix
+entries or add blocks: a constrained equation works even when its diagonal
+block is missing. For explicit eliminated COO/CSR/CSC storage, use
+[`DirichletElimination`](../../FiniteElementMethod/MatrixAssembly/README.md#constructing-constrained-and-selected-matrices).
+
+Essential indices follow the wrapped matrix's scalar numbering. BSR uses its
+native block coordinates, which need not be global finite-element DoFs. SGBSR
+uses the external field numbering of its gather/scatter maps. Trial and test
+coordinates must represent the same unknowns. All constituents of an SGBSR
+composition, including custom transfers, must declare linearity.
+
+An lvalue matrix is borrowed; an rvalue is moved into the wrapper. The essential
+set is always borrowed. Keep borrowed objects alive and unmoved, and keep
+vector extents fixed. Numerical values may change between applications. Two
+reusable vectors add linear storage and projection work; one wrapper cannot be
+applied concurrently. Input/output storage must not overlap. Application
+completes device work before returning. See
+[`dirichletoperator.hpp`](../Constraints/dirichletoperator.hpp) for the full contract.
+
 ## Combining assembled and matrix-free pieces
 
 Use `MakePiecewiseMatrix` to add existing linear operators without merging their
