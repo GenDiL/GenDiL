@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
+#include "gendil/FiniteElementMethod/WeakForm/WeakFormTraits/linearity.hpp"
 #include "gendil/prelude.hpp"
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/GenericOperator/Context/weakformvalidation.hpp"
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/GenericOperator/genericoperatortraits.hpp"
@@ -272,6 +274,11 @@ public:
       generic_operator_detail::Apply<true, KernelPolicy>(weak_form, wf_ctx, ir, output);
    }
 };
+
+/// Classify input linearity with @ref is_strictly_linear_form_v; frozen fields stay fixed.
+template<class KernelPolicy, class Rule, class Form, class Context>
+struct linear_map_traits<PullbackGenericOperator<KernelPolicy, Rule, Form, Context>>
+   : std::bool_constant<is_strictly_linear_form_v<Form>> {};
 
 /** Construct a residual operator; preparation and bindings are obtained per call. */
 template<class KernelPolicy, class IntegrationRule, class WeakForm, class WeakFormContext>

@@ -40,6 +40,17 @@ prescribed data alive while using an operator.
 initialize that output before direct evaluation. For sparse assembly formats
 and their restrictions, see the [assembly guide](../../MatrixAssembly/README.md).
 
+You can sum an existing matrix-free operator with other operators or sparse
+matrices using `MakePiecewiseVectorMap(std::tie(op, another_map))`. Every piece
+uses the same complete vector dimensions and numbering. For a linear sum, use
+`MakePiecewiseMatrix`; it admits this operator only when the weak-form semantics
+establish strict linearity in its callable inputs. Affine loads, nonlinear
+residuals, and opaque callbacks reading active inputs remain unsupported by that
+linear-only wrapper. Frozen coefficient fields may still enter coefficients
+nonlinearly because they are fixed during each application. See the
+[composition guide](../../../Algebra/SparseMatrixTypes/README.md#combining-assembled-and-matrix-free-pieces)
+for ownership and application examples.
+
 ## Prescribing Dirichlet values at nodes
 
 Use `UpdateDirichletRhs` to construct the right-hand side for strong Dirichlet

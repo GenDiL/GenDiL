@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/matvecbackend.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/VendorSparse/vendorsparsebackend.hpp"
 #include "gendil/prelude.hpp"
@@ -109,6 +110,10 @@ struct CSRMatrix
       Apply( backend, *this, x, y );
    }
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class ValueType, class IndexType, class Backend>
+struct linear_map_traits<CSRMatrix<ValueType, IndexType, Backend>> : std::true_type {};
 
 template <
    typename ValueType = Real,

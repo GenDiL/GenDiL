@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/BSR/bsrmatrixstorage.hpp"
 
 #include <type_traits>
@@ -70,6 +71,10 @@ struct BSRMatrixView
          GetBlockEntryOffset( block_index, local_row, local_col ) ];
    }
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class ValueType, class IndexType, BlockLayout Layout>
+struct linear_map_traits<BSRMatrixView<ValueType, IndexType, Layout>> : std::true_type {};
 
 /// Return a host read view, synchronizing all arrays.
 template <

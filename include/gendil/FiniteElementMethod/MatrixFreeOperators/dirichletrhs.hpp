@@ -9,6 +9,7 @@
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/GenericOperator/genericoperator.hpp"
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/essentialvalues.hpp"
 #include "gendil/FiniteElementMethod/WeakForm/WeakFormTraits/weakformtraits.hpp"
+#include "gendil/FiniteElementMethod/WeakForm/WeakFormTraits/linearity.hpp"
 #include "gendil/FiniteElementMethod/WeakForm/coefficient.hpp"
 #include "gendil/Utilities/KernelContext/kernelplacementtraits.hpp"
 
@@ -19,17 +20,7 @@ namespace dirichlet_rhs_detail {
 template<class WeakForm>
 consteval bool ValidateDirichletRhsForm()
 {
-   using Signature = form_signature_t<WeakForm>;
-   constexpr bool linear_terms = []<class... Terms>(type_list<Terms...>)
-   {
-      return ((Terms::is_zero || Terms::active_affinity == ActiveAffinity::Linear) && ...);
-   }(typename Signature::integrands{});
-   constexpr bool active_callback = []<class... Reads>(type_list<Reads...>)
-   {
-      return (has_provenance(Reads::provenance, NamedFieldProvenance::CoefficientInput) || ...);
-   }(typename Signature::active_inputs{});
-   constexpr bool admissible = Signature::valid && linear_terms &&
-      !active_callback && !is_empty_type_list_v<typename Signature::callable_inputs>;
+   constexpr bool admissible = is_strictly_linear_form_v<WeakForm>;
    static_assert(admissible,
       "Dirichlet RHS weak-form lifting requires a strictly linear left-hand-side form. "
       "Pass lhs(residual) for affine forms or an explicitly frozen linearization.");

@@ -9,6 +9,8 @@
  * rejection; no mode checks that an unrecognized global policy falls back to
  * contribution-stream assembly. CTest checks the expected failure and diagnostic
  * for rejection cases; the no-mode control returns zero when fallback succeeds.
+ * The @c piecewise-local mode checks that @ref gendil::PiecewiseOutput rejects an
+ * ordinary mesh context rather than a partition integration domain.
  */
 #include <gendil/gendil.hpp>
 #include <array>
@@ -95,6 +97,9 @@ int main(int argc, char** argv)
          MakeTestField<"v">(shifted), MakeIntegrationDomain<"mesh">(mesh));
       AssembleInto(prepared, form, ctx, rules);
    }
+   else if (mode == "piecewise-local")
+      (void)PrepareAssembly<SerialKernelConfiguration>(form, context, rules,
+         Outputs(PiecewiseOutput(std::tuple{Target<CSR>()}, std::tuple{})));
    else
    {
       AssembleInto(prepared, form, context, rules);

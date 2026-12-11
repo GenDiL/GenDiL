@@ -251,6 +251,49 @@ auto matrices = ReleaseOutputs(std::move(prepared));
 For how shared evaluation, output selection, and storage work internally, see
 the [assembly implementation guide](Generic/README.md).
 
+## Keep different matrix formats for mesh pieces
+
+Use `PiecewiseOutput` when a partition's cell regions and interfaces should use
+different sparse formats. Supply one `Target` per cell part and one per interface
+between different parts, plus an optional policy for the whole matrix.
+`AssembleSparseMatrices` returns a `PiecewiseMatrix` that keeps those matrices
+separate and applies their sum. For two cell parts and one interface between them:
+
+```cpp
+using enum MatrixAssemblyType;
+auto requests = Outputs(PiecewiseOutput(
+   std::tuple{Target<CSR>(), Target<CSC>()},
+   std::tuple{Target<COO>()},
+   DirichletElimination{essential}));
+auto [A] = AssembleSparseMatrices<KernelPolicy>(
+   a,
+   context,
+   rules,
+   requests);
+Apply(A, x, y);
+```
+
+List cell targets in partition cell order, and interface targets in the order
+of the cross-part interfaces. All pieces use the full operator's dimensions and
+DoF numbering, so `x` and `y` have the trial and test spaces' algebraic extents;
+`Apply` overwrites `y` with the combined result. Policies such as Dirichlet
+elimination apply once to the logical output, including inserted diagonals.
+
+The same request works with `PrepareAssembly` and `AssembleInto` for repeated
+updates. `GetOutputs` borrows the pieces; `ReleaseOutputs` transfers ownership.
+Every piece must support matrix application for `Apply` to be available;
+RawCOO pieces are construction-only. The result is local to this process and
+does not perform MPI communication. See the
+[piecewise implementation details](Generic/README.md#piecewise-outputs)
+for routing and storage.
+
+To combine already constructed matrix-free operators and sparse matrices, use
+`MakePiecewiseMatrix(std::tie(linear_operator, matrix))`. It checks that all pieces
+are known linear and have common dimensions. `MakePiecewiseVectorMap` also accepts
+affine or nonlinear pieces. These are application compositions; `PiecewiseOutput`
+continues to construct sparse matrices. See the
+[composition guide](../../Algebra/SparseMatrixTypes/README.md#combining-assembled-and-matrix-free-pieces).
+
 ## Default backends
 
 CPU assembly defaults BSR, SGBSR, COO, CSR, and CSC matrices to host backends.

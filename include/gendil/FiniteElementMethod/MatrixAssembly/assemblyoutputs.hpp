@@ -22,6 +22,8 @@
  * @endcode
  * This requests the full matrix followed by its diagonal, both with the original
  * dimensions. @ref gendil::Compose combines transformations of one output.
+ * @ref gendil::PiecewiseOutput instead keeps one output as separately stored
+ * cell-region and interface matrices whose actions are added together.
  * Descriptors store arguments by value but preserve borrowing; policy data must
  * live through
  * preparation. See README.md for construction routes and the reuse workflow.
@@ -72,7 +74,8 @@ inline constexpr bool enable_direct_assembly_policy<DirichletElimination> = true
 /**
  * Hold one destination's format, strategy, and application backend.
  * @ref Target constructs this descriptor; it stores choices by value, not matrix
- * data. @ref Output pairs it with an independent construction policy.
+ * data. @ref Output pairs it with an independent construction policy;
+ * @ref PiecewiseOutput collects several targets under one shared policy.
  *
  * @tparam Format Sparse storage format recorded in @c format.
  * @tparam Strategy Construction route held in @c strategy.
@@ -158,6 +161,71 @@ auto Output(Policy policy = {}, Strategy strategy = {}, Backend backend = {})
 }
 
 /**
+ * @brief Describe one matrix stored as separate mesh-region and interface pieces.
+ *
+ * @ref PiecewiseOutput builds this descriptor from two tuples of @ref Target
+ * choices and one policy for the complete matrix. It owns the choices, with
+ * borrowing inside them preserved; it contains no assembled matrix data.
+ * Pass it through @ref Outputs to preparation or one-shot assembly.
+ *
+ * @tparam Cells Tuple of cell-part targets stored in @c cells.
+ * @tparam Interfaces Tuple of cross-part interface targets stored in @c interfaces.
+ * @tparam Policy Complete-output selection/insertion policy stored in @c policy.
+ */
+template<class Cells, class Interfaces, class Policy>
+struct PiecewiseAssemblyOutput
+{
+   Cells cells;
+   Interfaces interfaces;
+   Policy policy;
+};
+
+/**
+ * @brief Request one operator with different storage choices for its mesh pieces.
+ *
+ * @param[in] cells Tuple with one @ref Target per cell part, in partition order.
+ * Each chooses that piece's format, assembly strategy, and application backend.
+ * @param[in] interfaces Tuple with one @ref Target per cross-part interior-face
+ * part, in its order among the partition's interior-face parts. Same-part
+ * interior faces do not require a separate target.
+ * @param[in] policy Selection/insertion policy for the complete operator;
+ * the default retains all contributions.
+ * @return A @ref PiecewiseAssemblyOutput to place in @ref Outputs. Assembly
+ * produces a @ref PiecewiseMatrix whose pieces share the original full row and
+ * column extents and algebraic numbering; applying it sums their actions.
+ * @tparam Cells Cell-target tuple type, inferred from @p cells.
+ * @tparam Interfaces Interface-target tuple type, inferred from @p interfaces.
+ * @tparam Policy Construction policy type, inferred from @p policy.
+ *
+ * @code
+ * using enum MatrixAssemblyType;
+ * auto requests = Outputs(PiecewiseOutput(
+ *    std::tuple{Target<CSR>(), Target<CSC>()},
+ *    std::tuple{Target<COO>()}));
+ * @endcode
+ * This requests two cell pieces and one interface piece, without merging their
+ * storage formats. Preparation requires a partition integration domain and
+ * checks that both target tuples cover all required pieces.
+ *
+ * Cell terms, attached boundaries, and same-part interior terms belong to their
+ * cell piece. All four test/trial side pairings of a cross-part interface belong
+ * to its interface piece. @p policy acts on the complete output; global inserted
+ * entries are stored once in an additional canonical COO piece.
+ *
+ * Arguments are stored by value. Keep borrowed policy data valid and unchanged
+ * through preparation. Each target follows the strategy contracts of @ref Target.
+ * Every piece must support application to apply the combined matrix; a @c RawCOO
+ * piece makes it construction-only. The result performs no MPI communication.
+ */
+template<class Cells, class Interfaces, class Policy = details::OutputPolicySequence<>>
+auto PiecewiseOutput(Cells cells, Interfaces interfaces, Policy policy = {})
+{
+   static_assert(details::IsOutputPolicy<Policy>, "PiecewiseOutput requires an output construction policy.");
+   return PiecewiseAssemblyOutput<Cells, Interfaces, Policy>{
+      std::move(cells), std::move(interfaces), std::move(policy)};
+}
+
+/**
  * Hold output requests in their eventual result order.
  * @ref Outputs owns the supplied descriptors in @c requests; matrices are built
  * later.
@@ -168,7 +236,7 @@ template<class... Requests>
 struct SparseAssemblyOutputs { std::tuple<Requests...> requests; };
 
 /**
- * Collect one or more @ref Output requests for shared numerical evaluation.
+ * Collect @ref Output or @ref PiecewiseOutput requests for shared numerical evaluation.
  *
  * @param[in] requests Descriptors in the desired matrix result order.
  * @return An owning @ref SparseAssemblyOutputs collection for @ref PrepareAssembly

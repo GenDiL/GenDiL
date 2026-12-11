@@ -12,6 +12,8 @@
  * structure and storage; @ref gendil::AssembleInto fills or refills their values.
  * Rows use test-space DoFs and
  * columns use trial-space DoFs, in the original algebraic numbering.
+ * A @ref gendil::PiecewiseOutput request keeps one result as an additive
+ * @ref gendil::PiecewiseMatrix; its pieces follow the same preparation/update lifecycle.
  *
  * @code
  * using namespace gendil;
@@ -110,7 +112,8 @@ struct PreparedAssembly
  * @param[in] form Integrals and named trial/test fields defining the operator.
  * @param[in] context Spaces and integration domains for the fields in @p form.
  * @param[in] requests Collection built with @ref Outputs, choosing each matrix's
- * format, policies, strategy, and application backend.
+ * format, policies, strategy, and application backend. A @ref PiecewiseOutput
+ * request chooses storage per partition piece while remaining one result.
  * @return A @ref PreparedAssembly owning initialized matrix storage in request order.
  * Weak-form values are computed only by @ref AssembleInto.
  * @tparam KernelPolicy Host or device execution for preparation and updates.
@@ -157,7 +160,7 @@ auto PrepareAssembly(const Form& form, const Context& context, const Rule&,
  * completes before return.
  *
  * @p Form, @p Context, and @p Rule must have the preparation's C++ types.
- * Connectivity, restriction indices, source-block layout, policies, formats,
+ * Connectivity, restriction indices, source-block layout, piece routing, policies, formats,
  * and backends must
  * remain fixed. Coefficients, frozen field values, geometry values, and restriction
  * weights may change. New algebraic coordinates or insertions require preparation
@@ -198,8 +201,9 @@ void AssembleInto(Prepared& prepared, const Form& form, const Context& context, 
  * @brief Borrow the current matrices from an active preparation.
  *
  * @param[in] prepared Active preparation owning the current matrices.
- * @return A tuple of const matrix references in request order. Even
- * <tt>auto [A, diagonal] = GetOutputs(prepared)</tt> borrows rather than copies matrices.
+ * @return A tuple in request order: const matrix references for @ref Output
+ * requests, and @ref PiecewiseMatrix values borrowing const piece matrices for
+ * @ref PiecewiseOutput requests. Neither result form copies numerical storage.
  *
  * This neither assembles nor changes values. Call @ref AssembleInto first for
  * assembled operators; later updates overwrite the same matrices and borrowed
@@ -226,6 +230,8 @@ auto GetOutputs(const Prepared& prepared)
  * @c std::move(prepared). It becomes inactive and rejects further assembly,
  * borrowing, or release; stop using earlier borrowed results.
  * @return A tuple owning the matrices and their current values in request order.
+ * Each @ref PiecewiseOutput result owns all its piece matrices and its insertion
+ * matrix through a @ref PiecewiseMatrix; their storage formats remain separate.
  * Cached assembly metadata remains until @p prepared is destroyed.
  *
  * This does not assemble or finalize values. Call @ref AssembleInto first when

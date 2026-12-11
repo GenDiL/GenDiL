@@ -2,6 +2,13 @@
 //
 // SPDX-License-Identifier: (BSD-3-Clause)
 
+/// Semantic linearity and sums of maps over a common input/output space.
+#include "gendil/Algebra/linearmaptraits.hpp"
+#include "gendil/Algebra/piecewisevectormap.hpp"
+
+/// @ref gendil::PiecewiseMatrix restricts a piecewise sum to known-linear pieces.
+#include "gendil/Algebra/SparseMatrixTypes/Composite/piecewisematrix.hpp"
+
 // Componentwise arithmetic of fixed-size arrays and mixed array storage.
 #include "gendil/Algebra/arrayarithmetic.hpp"
 

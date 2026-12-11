@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/BSR/bsrbackendconfiguration.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/matvecbackend.hpp"
 #include "gendil/prelude.hpp"
@@ -133,6 +134,10 @@ struct BSRMatrix
       Apply( backend, *this, x, y );
    }
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class ValueType, class IndexType, BlockLayout Layout, class Backend>
+struct linear_map_traits<BSRMatrix<ValueType, IndexType, Layout, Backend>> : std::true_type {};
 
 namespace details
 {

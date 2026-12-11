@@ -108,6 +108,46 @@ also forward explicitly to a CSR backend. See
 [matrix assembly](../../FiniteElementMethod/MatrixAssembly/README.md) and
 [vendor backends](VendorSparse/README.md) for supported configurations.
 
+## Combining assembled and matrix-free pieces
+
+Use `MakePiecewiseMatrix` to add existing linear operators without merging their
+storage. Supply a nonempty tuple of matrices or linear weak-form operators with
+the same input/output extents and algebraic numbering. The result applies their
+sum to the complete input vector. Include `gendil.hpp` or
+`gendil/Algebra/SparseMatrixTypes/Composite/piecewisematrix.hpp`:
+
+```cpp
+auto A = MakePiecewiseMatrix(std::tie(cell_operator, interface_matrix));
+Apply(A, x, y);    // y = cell_operator(x) + interface_matrix*x
+ApplyAdd(A, x, y); // Add the same sum to the existing y.
+```
+
+Here `std::tie` borrows the pieces. Keep them alive and unmoved; changes to their
+numerical data are visible on the next application. A tuple of values owns its
+pieces, so move a matrix into the tuple when transferring ownership. Extents are
+checked at construction and application, and input/output storage must not overlap.
+Each piece must represent its intended contribution subset: do not add a full
+operator and then add its interface terms again.
+
+`PiecewiseMatrix` requires each piece to be known linear through
+[`is_linear_map_v`](../linearmaptraits.hpp). Native matrix types qualify; SGBSR
+also requires linear gather/scatter maps. A generic weak-form operator qualifies
+when its residual is strictly linear in the callable inputs, with no affine load
+or opaque active-input callback. Custom types can specialize `linear_map_traits`
+as an explicit semantic promise. RawCOO remains a linear storage representation
+without application support.
+
+For affine or nonlinear residuals, use
+[`MakePiecewiseVectorMap`](../piecewisevectormap.hpp) with the same tuple interface.
+It computes the sum of the maps' values without linearizing them. Both composites
+use the existing `Apply`/`ApplyAdd` protocol; each child controls its execution
+space, and accesses to the shared output must be ordered consistently.
+The wrappers add no MPI communication or device synchronization.
+
+The [matrix wrapper](Composite/piecewisematrix.hpp) is also the result of
+`PiecewiseOutput` assembly. That construction API still requests sparse targets;
+it does not construct matrix-free pieces or apply its coordinate filters to them.
+
 ## Accessing and updating storage
 
 Matrices own their allocations and release them automatically. BSR, COO, CSR,

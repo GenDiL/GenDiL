@@ -7,7 +7,9 @@
  * The executable takes no input files: it constructs small meshes, weak forms,
  * restrictions, and output requests, then checks matrix entries against dense
  * references and counts shared numerical evaluations. It returns zero when all
- * checks pass and reports failed comparisons on standard error. Device-enabled
+ * checks pass and reports failed comparisons on standard error. A rectangular
+ * partition fixture checks @ref gendil::PiecewiseOutput against the same independent
+ * reference as a single CSR output. Device-enabled
  * builds also exercise the fused direct-reuse fixture with a device policy.
  */
 #include <gendil/gendil.hpp>
@@ -413,12 +415,16 @@ bool TestHeterogeneousRectangularPartition()
       left_mass + 1, 0, 0, 0,
       left_mass + 2.5, -2.5, 0, 0,
       -2.5, right_mass + 2.5, 4 * right_mass, right_mass + 3};
-   auto [full_matrix, diagonal] = AssembleSparseMatrices<Policy>(form, context, rule, Outputs(
+   auto [full_matrix, pieces, diagonal] = AssembleSparseMatrices<Policy>(form, context, rule, Outputs(
       Output<MatrixAssemblyType::CSR>(),
+      PiecewiseOutput(std::tuple{Target<MatrixAssemblyType::CSR>(DirectDG{}),
+         Target<MatrixAssemblyType::CSC>(ViaRawCOO{})},
+         std::tuple{Target<MatrixAssemblyType::COO>()}),
       Output<MatrixAssemblyType::CSR>(DiagonalSelection{})));
    std::array<Real,12> expected_diagonal{};
    for (size_t row=0; row<3; ++row) expected_diagonal[4*row+row]=full[4*row+row];
    bool ok=CheckMatrix(full_matrix,3,4,full,"Rectangular partition full CSR");
+   ok=CheckMatrix(pieces,3,4,full,"Heterogeneous additive pieces") && ok;
    ok=CheckMatrix(diagonal,3,4,expected_diagonal,"Rectangular partition diagonal") && ok;
    return ok;
 }

@@ -117,9 +117,13 @@ triplets or reduction buffers. Filtering reduces the allocated pattern,
 including when every original contribution is removed.
 
 `AutoAssembly` uses the contribution stream for other formats, weighted or
-indirect restrictions, outputs spanning multiple trial/test cell-space pairs,
-and custom global policies without direct lowering. `DirectDG` diagnoses
-unsupported requests. Custom local coordinate predicates qualify automatically.
+indirect restrictions, leaves spanning multiple trial/test cell-space pairs,
+and custom global policies without direct lowering. A **leaf** is one concrete
+sparse matrix within an output; an ordinary output has one leaf. For piecewise
+outputs, eligibility is checked separately for each leaf, so eligible cell
+leaves may use direct CSR while mixed-space interface leaves use the stream.
+`DirectDG` diagnoses unsupported requests. Custom local coordinate predicates
+qualify automatically.
 To admit a custom global policy, specialize
 `enable_direct_assembly_policy<YourPolicy>` to `true` for the original descriptor
 type before binding. This promises fixed coordinate selection and fixed
@@ -169,6 +173,51 @@ update.
 | [assemblyentryvisitor.hpp](assemblyentryvisitor.hpp) | Local residuals and restrictions → weighted algebraic contributions. |
 | [assemblyentrymap.hpp](../assemblyentrymap.hpp) | Source-entry and destination-address interfaces; sinks dispatch to outputs. |
 | [preparedpolicies.hpp](preparedpolicies.hpp) | Coordinates and policies → retained sources and fixed insertions. |
-| [preparedassemblyoutput.hpp](preparedassemblyoutput.hpp) | Shared source structure and one request → owned output plan and construction route. |
+| [preparedassemblyoutput.hpp](preparedassemblyoutput.hpp) | Shared source structure and one request → owned output plan and per-leaf construction routes. |
+| [pieceassemblymap.hpp](pieceassemblymap.hpp) | Source-to-piece routing and child maps → one destination map/writer call per contribution. |
 | [preparedsparsematrixassembly.hpp](preparedsparsematrixassembly.hpp) | Selected contributions → sparse storage, execution maps, and cached reduction. |
 | [preparedassembly.hpp](../preparedassembly.hpp) | Source/output owners → public preparation, update, borrowing, and release lifecycle. |
+
+## Piecewise outputs
+
+Piecewise outputs keep independently chosen sparse formats for mesh regions and
+their connecting interfaces while representing one additive matrix. Preparation
+receives shared source coordinates and a `PiecewiseOutput` request: cell targets
+in partition cell order, interface targets in cross-part interior-face order,
+and one policy for the complete logical output. It returns owned storage and
+routing maps for those pieces, plus a matrix for fixed insertions. Numerical
+assembly fills the values later.
+
+Every piece has the full test/trial algebraic extents and numbering. With piece
+matrices $A_p$ and the insertion matrix $D$, the logical result is
+$A = D + \sum_p A_p$. Pieces may contribute to the same coordinate; their sum,
+rather than disjoint row/column ranges, defines the operator. Preparation checks
+that the request supplies a target for every cell part and cross-part interface.
+
+Cell terms, attached boundaries, and same-part interiors route to their cell
+piece. All four test-side/trial-side quadrants (`--`, `-+`, `+-`, and `++`) of a
+cross-part interface route to its interface piece. The routing map selects one
+child map and one writer for each original source contribution. Source routing
+remains separate from a leaf's choice of direct or streamed numerical storage.
+The result's `pieces` tuple contains all cell matrices first, then the interface
+matrices, preserving the respective request orders. Routing uses source-slot
+identities; the selected child map resolves the offset in that piece's storage.
+
+Policies first act on the complete logical output. Retained original sources
+then route to their pieces, while global insertions are stored once in a
+dedicated canonical COO piece. Thus repeated coordinates in insertions are
+reduced there, without replicating insertions across cell or interface pieces.
+Each update restores this insertion piece alongside the other outputs.
+
+[PiecewiseMatrix](../../../Algebra/SparseMatrixTypes/Composite/piecewisematrix.hpp)
+exposes the matrix tuple as `pieces` and the insertion matrix as `insertions`.
+It requires every summand to be known linear and delegates numerical application
+to [PiecewiseVectorMap](../../../Algebra/piecewisevectormap.hpp), the shared sum of
+vector maps. Storage and routing remain assembly responsibilities.
+`GetOutputs` returns a lightweight view borrowing those owned pieces;
+`ReleaseOutputs` transfers ownership. Application overwrites or adds by applying
+the insertion matrix first and then the pieces in tuple order. Every piece must
+support application with the supplied vectors and its selected backend. A
+RawCOO piece makes the composite construction-only. The result is a process-local
+additive operator with no MPI communication; BSR/SGBSR integration and
+preconditioner inversion are outside this interface.
