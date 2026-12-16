@@ -565,14 +565,14 @@ bool TestOriginalInteriorBoundarySmoke()
    constexpr Integer q = 4;
    const auto rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<q, q>{});
-   const auto op = MakeGenericOperator<Face2DKernelPolicy<q>>(
+   const auto op = MakeWeakFormResidualOperator<Face2DKernelPolicy<q>>(
       form, context, rule);
    Vector input(space.GetNumberOfFiniteElementDofs());
    Fill2DInput(input);
    const Vector output = ApplySynchronized(op, input);
    const Real norm = CompareVectors(output, output).reference_norm;
 
-   const auto raw_batch1 = GenericAssembly<
+   const auto raw_batch1 = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
       Face2DBatchKernelPolicy<q, 1>>(
          form,
@@ -584,7 +584,7 @@ bool TestOriginalInteriorBoundarySmoke()
    const auto check_sparse_batch = [&]<class KernelPolicy>(
       const char* label)
    {
-      const auto raw = GenericAssembly<
+      const auto raw = AssembleSparseMatrix<
          MatrixAssemblyType::RawCOO,
          KernelPolicy>(
             form,
@@ -720,9 +720,9 @@ bool TestStaticIdentitySecondFactorOracle()
    const auto manual_context = MakeWeakFormContext(
       MakeTrialField<"u">(manual_space),
       MakeIntegrationDomain<"mesh">(manual));
-   const auto generated_op = MakeGenericOperator<Face2DKernelPolicy<q>>(
+   const auto generated_op = MakeWeakFormResidualOperator<Face2DKernelPolicy<q>>(
       form, generated_context, rule);
-   const auto manual_op = MakeGenericOperator<Face2DKernelPolicy<q>>(
+   const auto manual_op = MakeWeakFormResidualOperator<Face2DKernelPolicy<q>>(
       form, manual_context, rule);
    Vector input(generated_space.GetNumberOfFiniteElementDofs());
    Fill2DInput(input);
@@ -804,11 +804,11 @@ bool TestRuntimeSignedSecondFactorOracleAndSensitivity()
    const auto unsigned_context = MakeWeakFormContext(
       MakeTrialField<"u">(unsigned_space),
       MakeIntegrationDomain<"mesh">(unsigned_manual));
-   const auto generated_op = MakeGenericOperator<Face2DKernelPolicy<q>>(
+   const auto generated_op = MakeWeakFormResidualOperator<Face2DKernelPolicy<q>>(
       form, generated_context, rule);
-   const auto signed_op = MakeGenericOperator<Face2DKernelPolicy<q>>(
+   const auto signed_op = MakeWeakFormResidualOperator<Face2DKernelPolicy<q>>(
       form, signed_context, rule);
-   const auto unsigned_op = MakeGenericOperator<Face2DKernelPolicy<q>>(
+   const auto unsigned_op = MakeWeakFormResidualOperator<Face2DKernelPolicy<q>>(
       form, unsigned_context, rule);
    Vector input(generated_space.GetNumberOfFiniteElementDofs());
    Fill2DInput(input);
@@ -980,11 +980,11 @@ bool TestNestedMiddleFactorOracle()
    const auto manual_context = MakeWeakFormContext(
       MakeTrialField<"u">(manual_space),
       MakeIntegrationDomain<"mesh">(manual));
-   const auto left_op = MakeGenericOperator<Face3DKernelPolicy<q>>(
+   const auto left_op = MakeWeakFormResidualOperator<Face3DKernelPolicy<q>>(
       form, left_context, rule);
-   const auto right_op = MakeGenericOperator<Face3DKernelPolicy<q>>(
+   const auto right_op = MakeWeakFormResidualOperator<Face3DKernelPolicy<q>>(
       form, right_context, rule);
-   const auto manual_op = MakeGenericOperator<Face3DKernelPolicy<q>>(
+   const auto manual_op = MakeWeakFormResidualOperator<Face3DKernelPolicy<q>>(
       form, manual_context, rule);
    Vector input(left_space.GetNumberOfFiniteElementDofs());
    Fill3DInput(input);

@@ -188,7 +188,7 @@ int TestVectorMass()
       MakeIntegrationDomain<"mesh1">(mesh));
 
    auto vector_mass_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          weak_form,
          weak_form_context,
          integration_rule);
@@ -249,7 +249,7 @@ int TestVectorMass()
       MakeIntegrationDomain<"mesh1">(mesh));
 
    auto scalar_mass_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          scalar_weak_form,
          scalar_weak_form_context,
          integration_rule);

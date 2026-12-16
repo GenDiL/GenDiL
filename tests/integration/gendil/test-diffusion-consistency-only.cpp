@@ -165,7 +165,7 @@ int TestDiffusionConsistencyOnly()
    );
 
    auto generic_diffusion_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          diffusion_wf,
          diffusion_wf_context,
          int_rules
@@ -177,7 +177,7 @@ int TestDiffusionConsistencyOnly()
    // Generic assembled BSR matrix
    // --------------------------------------------------------------------------
 
-   auto diffusion_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto diffusion_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       diffusion_wf,
       diffusion_wf_context,
       int_rules

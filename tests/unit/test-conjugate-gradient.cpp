@@ -176,7 +176,7 @@ bool CheckGenericMass()
       MakeLobattoFiniteElement(FiniteElementOrders<2, 2>{}));
    const auto context = MakeWeakFormContext(MakeTrialField<"u">(space), MakeTestField<"v">(space),
       MakeIntegrationDomain<"mesh">(mesh));
-   const auto mass = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto mass = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       integrate(Cells<"mesh">{}, TrialSpace<"u">{}*TestSpace<"v">{}), context,
       MakeIntegrationRule(IntegrationRuleNumPoints<4, 4>{}));
    Vector exact(space.GetNumberOfFiniteElementDofs()), rhs(exact.Size()), x(exact.Size());

@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/COO/coomatrixstorage.hpp"
 
 #include <type_traits>
@@ -33,6 +34,10 @@ struct COOMatrixView
    IndexType * cols = nullptr;
    ValueType * values = nullptr;
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class ValueType, class IndexType>
+struct linear_map_traits<COOMatrixView<ValueType, IndexType>> : std::true_type {};
 
 /// Return a host read view, synchronizing all arrays.
 template < typename ValueType, typename IndexType, typename Backend >

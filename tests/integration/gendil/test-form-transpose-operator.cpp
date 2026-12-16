@@ -61,9 +61,9 @@ template<class Form,class Context,class Rule>
 bool CheckForm(const Form& form,const Context& context,const Rule& rule,
                const Dense& expected,Integer rows,Integer cols,const char* label)
 {
-   const auto forward=MakeGenericOperator<Policy>(form,context,rule);
-   const auto reverse=MakeGenericOperator<Policy>(transpose(form),context,rule);
-   const auto twice=MakeGenericOperator<Policy>(transpose(transpose(form)),context,rule);
+   const auto forward=MakeWeakFormResidualOperator<Policy>(form,context,rule);
+   const auto reverse=MakeWeakFormResidualOperator<Policy>(transpose(form),context,rule);
+   const auto twice=MakeWeakFormResidualOperator<Policy>(transpose(transpose(form)),context,rule);
    bool ok=CheckOperator(forward,expected,rows,cols,label);
    ok=CheckOperator(reverse,Transposed(expected,rows,cols),cols,rows,label) && ok;
    ok=CheckOperator(twice,expected,rows,cols,label) && ok;
@@ -98,14 +98,14 @@ bool GradientAndCapturedData()
    Real factor=1;
    const auto B=MakeMatrixCoefficient<"B">(StoredMatrix{factor});
    const auto form=integrate(Cells<"m">{},dot(B*grad(TrialSpace<"u">{}),grad(TestSpace<"v">{})));
-   const auto forward=MakeGenericOperator<Policy>(form,context,rule);
+   const auto forward=MakeWeakFormResidualOperator<Policy>(form,context,rule);
    const auto reversed=transpose(form);
-   const auto reverse=MakeGenericOperator<Policy>(reversed,context,rule);
-   const auto twice=MakeGenericOperator<Policy>(transpose(reversed),context,rule);
-   const auto sum=MakeGenericOperator<Policy>(reversed+reversed,context,rule);
+   const auto reverse=MakeWeakFormResidualOperator<Policy>(reversed,context,rule);
+   const auto twice=MakeWeakFormResidualOperator<Policy>(transpose(reversed),context,rule);
+   const auto sum=MakeWeakFormResidualOperator<Policy>(reversed+reversed,context,rule);
    const auto independent=integrate(Cells<"m">{},
       dot(grad(TrialSpace<"v">{}),B*grad(TestSpace<"u">{})));
-   const auto reference=MakeGenericOperator<Policy>(independent,context,rule);
+   const auto reference=MakeWeakFormResidualOperator<Policy>(independent,context,rule);
    bool ok=true;
    for(Real value: {Real(1),Real(-.75)})
    {

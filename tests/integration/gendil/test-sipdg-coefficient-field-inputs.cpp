@@ -581,7 +581,7 @@ int TestSIPDGCoefficientFieldInputs()
          MakeIntegrationDomain<"mesh">(mesh));
 
    auto op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          diffusion_form,
          wf_ctx,
          integration_rule);

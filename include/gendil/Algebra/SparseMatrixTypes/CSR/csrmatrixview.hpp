@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/CSR/csrmatrixstorage.hpp"
 
 #include <type_traits>
@@ -33,6 +34,10 @@ struct CSRMatrixView
    IndexType * col_ind = nullptr;
    ValueType * values = nullptr;
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class ValueType, class IndexType>
+struct linear_map_traits<CSRMatrixView<ValueType, IndexType>> : std::true_type {};
 
 /// Return a host read view, synchronizing all arrays.
 template < typename ValueType, typename IndexType, typename Backend >

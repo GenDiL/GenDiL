@@ -502,7 +502,7 @@ int TestUpwindVectorCoefficientFieldInputs()
          MakeIntegrationDomain<"mesh">(mesh));
 
    auto op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          advection_form,
          wf_ctx,
          integration_rule);

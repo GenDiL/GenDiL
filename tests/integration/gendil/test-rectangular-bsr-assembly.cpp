@@ -223,7 +223,7 @@ bool TestForwardCellBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto full =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -235,7 +235,7 @@ bool TestForwardCellBSR()
             context,
             integration_rule );
    auto sgbsr_full =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -247,7 +247,7 @@ bool TestForwardCellBSR()
             context,
             integration_rule );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -335,25 +335,25 @@ bool TestForwardCellBSR()
       full,
       x,
       expected,
-      "Forward cell BSR action disagrees with MakeGenericOperator." ) &&
+      "Forward cell BSR action disagrees with MakeWeakFormResidualOperator." ) &&
       success;
    success = CheckAction(
       element,
       x,
       expected,
-      "Forward element BSR action disagrees with MakeGenericOperator." ) &&
+      "Forward element BSR action disagrees with MakeWeakFormResidualOperator." ) &&
       success;
    success = CheckAction(
       sgbsr_full,
       x,
       expected,
-      "Forward cell SGBSR action disagrees with MakeGenericOperator." ) &&
+      "Forward cell SGBSR action disagrees with MakeWeakFormResidualOperator." ) &&
       success;
    success = CheckAction(
       sgbsr_element,
       x,
       expected,
-      "Forward element SGBSR action disagrees with MakeGenericOperator." ) &&
+      "Forward element SGBSR action disagrees with MakeWeakFormResidualOperator." ) &&
       success;
    success = CheckSGBSRDirectPipeline(
       sgbsr_full,
@@ -411,12 +411,12 @@ bool TestForwardCellBSR()
       "Moved rectangular SGBSR action is incorrect." ) && success;
 
    auto move_assignment_source =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto move_assignment_target =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -465,7 +465,7 @@ bool TestForwardAffineBoundaryBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto full =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -477,7 +477,7 @@ bool TestForwardAffineBoundaryBSR()
             context,
             integration_rule );
    auto sgbsr_full =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -489,7 +489,7 @@ bool TestForwardAffineBoundaryBSR()
             context,
             integration_rule );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -598,7 +598,7 @@ bool TestReverseOrientedInteriorBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto matrix =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -610,7 +610,7 @@ bool TestReverseOrientedInteriorBSR()
             context,
             integration_rule );
    auto sgbsr_matrix =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -622,7 +622,7 @@ bool TestReverseOrientedInteriorBSR()
             context,
             integration_rule );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -672,13 +672,13 @@ bool TestReverseOrientedInteriorBSR()
       matrix,
       x,
       expected,
-      "Reverse-interior BSR action disagrees with MakeGenericOperator." ) &&
+      "Reverse-interior BSR action disagrees with MakeWeakFormResidualOperator." ) &&
       success;
    success = CheckAction(
       sgbsr_matrix,
       x,
       expected,
-      "Reverse-interior SGBSR action disagrees with MakeGenericOperator." ) &&
+      "Reverse-interior SGBSR action disagrees with MakeWeakFormResidualOperator." ) &&
       success;
    success = CheckSGBSRDirectPipeline(
       sgbsr_matrix,
@@ -723,7 +723,7 @@ bool RunScalarH1RectangularCellCase(
    using KernelPolicy = SerialKernelConfiguration;
 
    auto sgbsr_full =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule,
@@ -737,7 +737,7 @@ bool RunScalarH1RectangularCellCase(
             integration_rule,
             HostBSRBackend<>{} );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -927,13 +927,13 @@ bool RunVectorH1RectangularCellCase(
    using KernelPolicy = SerialKernelConfiguration;
 
    auto matrix =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule,
          HostBSRBackend<>{} );
    const auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -1043,12 +1043,12 @@ bool TestVectorL2ReverseOrientedInteriorSGBSR()
    using KernelPolicy = RectangularKernelPolicy;
 
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );

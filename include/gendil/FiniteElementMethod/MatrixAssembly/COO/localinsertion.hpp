@@ -10,6 +10,7 @@
 #include "gendil/FiniteElementMethod/MatrixAssembly/COO/localrestrictionentrylayout.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/COO/rawcoolayout.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/Generic/localdoforientation.hpp"
+#include "gendil/FiniteElementMethod/MatrixAssembly/Generic/assemblyentryvisitor.hpp"
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/KernelOperators/LoopHelpers/localdofloop.hpp"
 
 #include <limits>
@@ -47,6 +48,27 @@ void AssertRawCOOCoordinateWriteIsConsistent(
 #endif
 }
 
+template<class Target, class Value>
+GENDIL_HOST_DEVICE void WriteRawCOOContribution(Target& target,
+   GlobalIndex logical, GlobalIndex row, GlobalIndex col, const Value& value)
+{
+   using Index = typename Target::index_type;
+   using Scalar = typename Target::value_type;
+   GENDIL_VERIFY(logical < target.slot_map.SourceCapacity(target.nnz_raw),
+      "RawCOO logical slot exceeds its source capacity.");
+   const auto destination = target.slot_map(logical);
+   if (destination == RawCOOInactiveOffset) { return; }
+   GENDIL_VERIFY(destination < static_cast<GlobalIndex>(target.nnz_raw),
+      "RawCOO emission exceeds its allocated storage.");
+   GENDIL_ASSERT(row < static_cast<GlobalIndex>(target.num_rows) &&
+      col < static_cast<GlobalIndex>(target.num_cols),
+      "RawCOO coordinate exceeds the algebraic extent.");
+   AssertRawCOOCoordinateWriteIsConsistent(target, destination, row, col);
+   target.rows[destination] = static_cast<Index>(row);
+   target.cols[destination] = static_cast<Index>(col);
+   target.values[destination] += static_cast<Scalar>(value);
+}
+
 } // namespace details
 
 template <
@@ -69,119 +91,18 @@ void AddRawCOOBlockEntries(
    const GlobalIndex raw_entry_base,
    COOBuffer & coo_buffer )
 {
-   using Buffer = std::remove_cvref_t< COOBuffer >;
-   using ValueType = typename Buffer::value_type;
-   using IndexType = typename Buffer::index_type;
-   using TrialDescriptor = std::remove_cvref_t< TrialDofDescriptor >;
-
-   constexpr GlobalIndex test_entry_count =
-      CountElementRestrictionEntries< TestFESpace >();
-   const auto block_entry_count = coo_buffer.block_entry_count;
-
-   GENDIL_VERIFY(
-      IsActiveRawCOOOffset(
-         raw_entry_base,
-         block_entry_count,
-         static_cast< GlobalIndex >( coo_buffer.nnz_raw ) ),
-      "Raw COO emission received an inactive or out-of-range block offset." );
-
-   const auto trial_component = typename TrialDescriptor::component{};
-   const auto trial_local_dof = MakeRestrictionLocalDof(
-      trial_fe_space,
-      trial_component,
-      trial_dof.indices );
-   GlobalIndex trial_restriction_entry = 0;
-   ForEachRestrictionEntry(
-      GetRestriction( trial_fe_space ),
-      col_element_index,
-      trial_local_dof,
-      [&] ( const GlobalIndex algebraic_col, const auto & trial_weight )
+   constexpr GlobalIndex ntest = CountElementRestrictionEntries<TestFESpace>();
+   GENDIL_VERIFY(IsActiveRawCOOOffset(raw_entry_base, coo_buffer.block_entry_count,
+      coo_buffer.slot_map.SourceCapacity(coo_buffer.nnz_raw)),
+      "RawCOO emission received an inactive source block.");
+   details::VisitAssemblyBlockEntries(kernel_context, trial_fe_space, test_fe_space,
+      row_element_index, col_element_index, trial_dof, y,
+      [](const auto& dof) { return dof; },
+      [&](GlobalIndex r, GlobalIndex t, GlobalIndex row, GlobalIndex col, const auto& value)
       {
-         const GlobalIndex local_trial_entry =
-            FlattenLocalRestrictionEntry(
-               trial_fe_space,
-               trial_component,
-               trial_dof.indices,
-               trial_restriction_entry++ );
-
-         // Compact RawCOO slots may receive several weak-form or quadrature
-         // contributions. Every visit resolves the same deterministic global
-         // coordinate pair and accumulates its weighted value.
-         ForEachLocalResidualDof(
-            kernel_context,
-            test_fe_space,
-            y,
-            [&] ( const auto & test_dof, const auto & value )
-            {
-               using TestDescriptor =
-                  std::remove_cvref_t< decltype(test_dof) >;
-               const auto test_component =
-                  typename TestDescriptor::component{};
-               const auto test_local_dof = MakeRestrictionLocalDof(
-                  test_fe_space,
-                  test_component,
-                  test_dof.indices );
-               GlobalIndex test_restriction_entry = 0;
-               ForEachRestrictionEntry(
-                  GetRestriction( test_fe_space ),
-                  row_element_index,
-                  test_local_dof,
-                  [&] (
-                     const GlobalIndex algebraic_row,
-                     const auto & test_weight )
-                  {
-                     const GlobalIndex local_test_entry =
-                        FlattenLocalRestrictionEntry(
-                           test_fe_space,
-                           test_component,
-                           test_dof.indices,
-                           test_restriction_entry++ );
-                     const GlobalIndex raw_index =
-                        raw_entry_base +
-                        local_trial_entry * test_entry_count +
-                        local_test_entry;
-
-                     GENDIL_VERIFY(
-                        raw_index < static_cast< GlobalIndex >( coo_buffer.nnz_raw ),
-                        "Raw COO emission wrote past the allocated triplet buffer." );
-                     GENDIL_ASSERT(
-                        algebraic_row < static_cast< GlobalIndex >( coo_buffer.num_rows ),
-                        "Raw COO row coordinate exceeds the test algebraic DoF extent." );
-                     GENDIL_ASSERT(
-                        algebraic_col < static_cast< GlobalIndex >( coo_buffer.num_cols ),
-                        "Raw COO column coordinate exceeds the trial algebraic DoF extent." );
-
-                     details::AssertRawCOOCoordinateWriteIsConsistent(
-                        coo_buffer,
-                        raw_index,
-                        algebraic_row,
-                        algebraic_col );
-                     coo_buffer.rows[raw_index] = static_cast< IndexType >( algebraic_row );
-                     coo_buffer.cols[raw_index] = static_cast< IndexType >( algebraic_col );
-                     coo_buffer.values[raw_index] +=
-                        static_cast< ValueType >(
-                           ApplyAdjointRestrictionWeight(
-                              test_weight,
-                              ApplyRestrictionWeight(
-                                 trial_weight,
-                                 value ) ) );
-                  } );
-               GENDIL_ASSERT(
-                  test_restriction_entry ==
-                     CountLocalDofRestrictionEntries(
-                        test_fe_space,
-                        test_component,
-                        test_dof.indices ),
-                  "RawCOO restriction visitation must match its exact static test-row count." );
-            } );
-      } );
-   GENDIL_ASSERT(
-      trial_restriction_entry ==
-         CountLocalDofRestrictionEntries(
-            trial_fe_space,
-            trial_component,
-            trial_dof.indices ),
-      "RawCOO restriction visitation must match its exact static trial-row count." );
+         details::WriteRawCOOContribution(coo_buffer,
+            raw_entry_base + t * ntest + r, row, col, value);
+      });
 }
 
 /**
@@ -200,7 +121,8 @@ template <
    typename TrialDofDescriptor,
    typename ElementVector,
    typename ValueType,
-   typename IndexType >
+   typename IndexType,
+   typename SlotMap >
 requires is_local_dof_descriptor_v<TrialDofDescriptor>
 GENDIL_HOST_DEVICE
 void AddOrientedRawCOOEntityBlockEntries(
@@ -214,122 +136,32 @@ void AddOrientedRawCOOEntityBlockEntries(
    const TrialDofDescriptor& reference_trial_dof,
    const ElementVector& reference_residual,
    const GlobalIndex entity_index,
-   RawCOOEntityBlockTarget<ValueType, IndexType>& target )
+   RawCOOEntityBlockTarget<ValueType, IndexType, SlotMap>& target )
 {
-   using TrialDescriptor =
-      std::remove_cvref_t<TrialDofDescriptor>;
-   constexpr GlobalIndex test_entry_count =
-      CountElementRestrictionEntries<TestFESpace>();
-
-   const GlobalIndex raw_entry_base =
-      RawCOOEntityBlockOffset(target, entity_index);
-   GENDIL_VERIFY(
-      IsActiveRawCOOOffset(
-         raw_entry_base,
-         target.block_entry_count,
-         static_cast<GlobalIndex>(target.nnz_raw)),
-      "RawCOO face emission received an out-of-range block offset." );
-
-   const auto native_trial_dof = OrientReferenceDofToNative(
-      trial_fe_space,
-      reference_trial_dof,
-      trial_orientation);
-   const auto trial_component = typename TrialDescriptor::component{};
-   const auto trial_local_dof = MakeRestrictionLocalDof(
-      trial_fe_space,
-      trial_component,
-      native_trial_dof.indices );
-   GlobalIndex trial_restriction_entry = 0;
-   ForEachRestrictionEntry(
-      GetRestriction( trial_fe_space ),
-      col_element_index,
-      trial_local_dof,
-      [&] ( const GlobalIndex algebraic_col, const auto & trial_weight )
+   constexpr GlobalIndex ntest = CountElementRestrictionEntries<TestFESpace>();
+   const auto base = RawCOOEntityBlockOffset(target, entity_index);
+   const auto native_trial = OrientReferenceDofToNative(
+      trial_fe_space, reference_trial_dof, trial_orientation);
+   details::VisitAssemblyBlockEntries(kernel_context, trial_fe_space, test_fe_space,
+      row_element_index, col_element_index, native_trial, reference_residual,
+      [&](const auto& dof) { return OrientReferenceDofToNative(test_fe_space, dof, test_orientation); },
+      [&](GlobalIndex r, GlobalIndex t, GlobalIndex row, GlobalIndex col, const auto& value)
       {
-         const GlobalIndex local_trial_entry =
-            FlattenLocalRestrictionEntry(
-               trial_fe_space,
-               trial_component,
-               native_trial_dof.indices,
-               trial_restriction_entry++ );
-         ForEachLocalResidualDof(
-            kernel_context,
-            test_fe_space,
-            reference_residual,
-            [&] (const auto& reference_test_dof, const auto& value)
-            {
-               using TestDescriptor =
-                  std::remove_cvref_t<decltype(reference_test_dof)>;
-               const auto native_test_dof = OrientReferenceDofToNative(
-                  test_fe_space,
-                  reference_test_dof,
-                  test_orientation);
-               const auto test_component =
-                  typename TestDescriptor::component{};
-               const auto test_local_dof = MakeRestrictionLocalDof(
-                  test_fe_space,
-                  test_component,
-                  native_test_dof.indices );
-               GlobalIndex test_restriction_entry = 0;
-               ForEachRestrictionEntry(
-                  GetRestriction( test_fe_space ),
-                  row_element_index,
-                  test_local_dof,
-                  [&] (
-                     const GlobalIndex algebraic_row,
-                     const auto & test_weight )
-                  {
-                     const GlobalIndex local_test_entry =
-                        FlattenLocalRestrictionEntry(
-                           test_fe_space,
-                           test_component,
-                           native_test_dof.indices,
-                           test_restriction_entry++ );
-                     const GlobalIndex raw_index = raw_entry_base +
-                        local_trial_entry * test_entry_count +
-                        local_test_entry;
+         details::WriteRawCOOContribution(target, base + t * ntest + r, row, col, value);
+      });
+}
 
-                     GENDIL_VERIFY(
-                        raw_index < static_cast<GlobalIndex>(target.nnz_raw),
-                        "RawCOO face emission wrote past its target segment." );
-                     GENDIL_ASSERT(
-                        algebraic_row < static_cast<GlobalIndex>(target.num_rows),
-                        "RawCOO face row exceeds the test algebraic extent." );
-                     GENDIL_ASSERT(
-                        algebraic_col < static_cast<GlobalIndex>(target.num_cols),
-                        "RawCOO face column exceeds the trial algebraic extent." );
-
-                     details::AssertRawCOOCoordinateWriteIsConsistent(
-                        target,
-                        raw_index,
-                        algebraic_row,
-                        algebraic_col );
-                     target.rows[raw_index] = static_cast<IndexType>(algebraic_row);
-                     target.cols[raw_index] = static_cast<IndexType>(algebraic_col);
-                     target.values[raw_index] +=
-                        static_cast<ValueType>(
-                           ApplyAdjointRestrictionWeight(
-                              test_weight,
-                              ApplyRestrictionWeight(
-                                 trial_weight,
-                                 value ) ) );
-                  } );
-               GENDIL_ASSERT(
-                  test_restriction_entry ==
-                     CountLocalDofRestrictionEntries(
-                        test_fe_space,
-                        test_component,
-                        native_test_dof.indices ),
-                  "RawCOO restriction visitation must match its exact static test-row count." );
-            } );
-      } );
-   GENDIL_ASSERT(
-      trial_restriction_entry ==
-         CountLocalDofRestrictionEntries(
-            trial_fe_space,
-            trial_component,
-            native_trial_dof.indices ),
-      "RawCOO restriction visitation must match its exact static trial-row count." );
+template<class Kernel, class Trial, class Test, class TrialOrientation,
+   class TestOrientation, class TrialDof, class Residual, class Value, class Index, class Map>
+GENDIL_HOST_DEVICE void AddOrientedAssemblyEntityBlockEntries(
+   const Kernel& kernel, const Trial& trial, const Test& test,
+   GlobalIndex row_element, GlobalIndex col_element,
+   const TrialOrientation& trial_orientation, const TestOrientation& test_orientation,
+   const TrialDof& trial_dof, const Residual& residual, GlobalIndex entity,
+   RawCOOEntityBlockTarget<Value, Index, Map>& target)
+{
+   AddOrientedRawCOOEntityBlockEntries(kernel, trial, test, row_element, col_element,
+      trial_orientation, test_orientation, trial_dof, residual, entity, target);
 }
 
 template <
@@ -339,7 +171,8 @@ template <
    typename TrialDofDescriptor,
    typename ElementVector,
    typename ValueType,
-   typename IndexType >
+   typename IndexType,
+   typename SlotMap >
 requires is_local_dof_descriptor_v< TrialDofDescriptor >
 GENDIL_HOST_DEVICE
 void AddSparseMatrixEntry(
@@ -349,7 +182,7 @@ void AddSparseMatrixEntry(
    const GlobalIndex & element_index,
    const TrialDofDescriptor & trial_dof,
    const ElementVector & y,
-   RawCOOAssemblyTarget< ValueType, IndexType > & coo_target )
+   RawCOOAssemblyTarget< ValueType, IndexType, SlotMap > & coo_target )
 {
    const GlobalIndex raw_entry_base =
       RawCOODiagonalBlockOffset( coo_target, element_index );
@@ -374,7 +207,8 @@ template <
    typename TrialDofDescriptor,
    typename ElementVector,
    typename ValueType,
-   typename IndexType >
+   typename IndexType,
+   typename SlotMap >
 requires is_local_dof_descriptor_v< TrialDofDescriptor >
 GENDIL_HOST_DEVICE
 void AddSparseMatrixEntry(
@@ -385,7 +219,7 @@ void AddSparseMatrixEntry(
    const FaceInfo & face_info,
    const TrialDofDescriptor & trial_dof,
    const ElementVector & y,
-   RawCOOAssemblyTarget< ValueType, IndexType > & coo_target )
+   RawCOOAssemblyTarget< ValueType, IndexType, SlotMap > & coo_target )
 {
    const GlobalIndex raw_entry_base =
       RawCOOOffdiagBlockOffset(

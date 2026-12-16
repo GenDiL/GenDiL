@@ -9,24 +9,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 - Input-free weak-form loads and multi-field residuals across cells, facets, and partitions, with affine `lhs`/`rhs` extraction.
+- Transposition of bilinear weak forms with `transpose(a)`.
 - Expanded weak-form vector calculus, facet projections, matrix products, and gradient upwinding.
+- Strong Dirichlet conditions for assembled and matrix-free operators, including nodal interpolation, right-hand side updates, and prescribed values in matrix-free residuals.
+- Composable sparse assembly policies for Dirichlet elimination and diagonal or block-diagonal selection.
+- Assembly of several matrices in one traversal, with reusable sparsity patterns and direct CSR assembly for supported DG spaces.
+- Piecewise matrices and vector maps that combine different sparse formats and matrix-free operators.
 - Signed and weighted finite-element restrictions, including explicitly supplied p-nonconforming constraints, for matrix-free evaluation and supported sparse assembly paths.
 - Finite-element composition and Cartesian H1 numbering helpers, with extended interpolation, linear-form assembly, and L2 errors for vector and mixed spaces.
 - Block operator composition, vector subviews, and expanded vector/matrix arithmetic and reductions.
 - Restarted and flexible GMRES with right preconditioning and reusable workspaces.
 - An MFEM adapter for using GenDiL operators and sparse matrices with MFEM solvers.
 - Opt-in validation of local interior-facet quadrature compatibility.
+- A [migration script](scripts/migration/README.md) for projects using v0.0.6, with automatic renames and checks for changes that need manual review.
 
 ### Changed
 
+- Breaking: renamed `GenericAssembly` to `AssembleSparseMatrix` for all sparse matrix assembly overloads.
+- Breaking: callers that explicitly pass the face type to `RawCOOOffdiagBlockOffset` should let the compiler deduce the template arguments. The third parameter now specifies the slot map.
+- Breaking: use `MakeWeakFormResidualOperator` in place of `MakeGenericOperator` for matrix-free weak-form evaluation.
 - Breaking: `FieldValue` and `FieldGradient` now default to scalar fields and validate field shape. Use `VectorFieldValue` and `VectorFieldGradient` for vector fields.
 - Breaking: replaced `InverseFacetSize` with `InverseNormalCellSize`. Interior-facet uses require an explicit trace or average.
 - Breaking: boundary upwinding requires explicit inflow data through `upwind(beta, u, g)`.
-- Breaking: `MakeLinearForm` now returns `Vector`; callers naming the previous return type should use `auto` or `Vector`.
-- Breaking: renamed `BiCGSTAB_no_alloc` to `BiCGSTAB`; use `RestartedBiCGSTAB_no_alloc` for explicit restart recovery.
-- Breaking: reorganized vector, finite-element, weak-form-trait, and GMRES headers; update direct includes.
+- Breaking: `MakeLinearForm` now returns `Vector`. Use `auto` or `Vector` for its result.
+- Breaking: renamed `BiCGSTAB_no_alloc` to `BiCGSTAB`. Use `RestartedBiCGSTAB_no_alloc` for explicit restart recovery.
+- Breaking: updated direct include paths for vectors, finite elements, weak-form traits, and GMRES. Use form signatures in place of `GetTrialOperators`.
 - Breaking: `GetValue` replaces `vector_access`/`matrix_access`, and kernel vector accessors return sized views instead of raw pointers.
-- Breaking: custom local facet connectivity requires current/neighbor endpoints and explicit normal orientation; custom facet contexts use free trace, normal, and Jacobian accessors.
+- Breaking: `StaticVector<V, T>` replaces `static_vector<V, T>` and checks whether entries can be read through a const vector and converted to `T`.
+- Breaking: custom local facet connectivity requires current/neighbor endpoints and explicit normal orientation. Custom facet contexts use free trace, normal, and Jacobian accessors.
 - Breaking: mixed scalar multiplication of recursive arrays now promotes element types. Integer-valued vector and matrix averages preserve fractional results.
 
 ### Fixed

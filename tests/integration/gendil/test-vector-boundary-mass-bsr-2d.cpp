@@ -152,13 +152,13 @@ int TestVectorBoundaryMassBsrAction()
       MakeIntegrationDomain< "mesh1" >( mesh ) );
 
    auto matrix_free_operator =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          weak_form_context,
          integration_rule );
 
    auto sgbsr_matrix =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          weak_form_context,
          integration_rule );

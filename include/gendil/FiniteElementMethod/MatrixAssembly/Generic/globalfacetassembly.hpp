@@ -87,7 +87,7 @@ void AssembleGlobalBoundaryFaceSparseMatrix(
             y,
             y_rhs);
 
-         AddOrientedRawCOOEntityBlockEntries(
+         AddOrientedAssemblyEntityBlockEntries(
             kernel,
             trial_space,
             test_space,
@@ -174,7 +174,7 @@ void AssembleGlobalInteriorFaceSparseMatrix(
 
          apply(x_minus, x_plus, y_minus, y_plus);
 
-         AddOrientedRawCOOEntityBlockEntries(
+         AddOrientedAssemblyEntityBlockEntries(
             kernel,
             trial_minus_space,
             test_minus_space,
@@ -186,7 +186,7 @@ void AssembleGlobalInteriorFaceSparseMatrix(
             y_minus,
             face_index,
             targets.minus_minus);
-         AddOrientedRawCOOEntityBlockEntries(
+         AddOrientedAssemblyEntityBlockEntries(
             kernel,
             trial_minus_space,
             test_plus_space,
@@ -217,7 +217,7 @@ void AssembleGlobalInteriorFaceSparseMatrix(
 
          apply(x_minus, x_plus, y_minus, y_plus);
 
-         AddOrientedRawCOOEntityBlockEntries(
+         AddOrientedAssemblyEntityBlockEntries(
             kernel,
             trial_plus_space,
             test_minus_space,
@@ -229,7 +229,7 @@ void AssembleGlobalInteriorFaceSparseMatrix(
             y_minus,
             face_index,
             targets.minus_plus);
-         AddOrientedRawCOOEntityBlockEntries(
+         AddOrientedAssemblyEntityBlockEntries(
             kernel,
             trial_plus_space,
             test_plus_space,
@@ -253,7 +253,7 @@ template<
    class OperatorContext,
    class SelectedDomain,
    class CellTargets>
-void AssemblePartitionCellRawCOODomain(
+void AssemblePartitionCellSparseDomain(
    const WeakForm& weak_form,
    const ExecutionContext& execution_context,
    const OperatorContext& operator_context,
@@ -293,7 +293,7 @@ template<
    class OperatorContext,
    class SelectedDomain,
    class BoundaryTargets>
-void AssemblePartitionBoundaryRawCOODomain(
+void AssemblePartitionBoundarySparseDomain(
    const WeakForm& weak_form,
    const ExecutionContext& execution_context,
    const OperatorContext& operator_context,
@@ -336,7 +336,7 @@ template<
    class OperatorContext,
    class SelectedDomain,
    class InteriorTargets>
-void AssemblePartitionInteriorRawCOODomain(
+void AssemblePartitionInteriorSparseDomain(
    const WeakForm& weak_form,
    const ExecutionContext& execution_context,
    const OperatorContext& operator_context,
@@ -384,7 +384,7 @@ void AssemblePartitionSparseTarget(
    const WeakForm & weak_form,
    const WeakFormContext & weak_form_context,
    const IntegrationRule & integration_rule,
-   PartitionRawCOOAssemblyTargets<
+   PartitionAssemblyTargets<
       CellTargets,
       BoundaryTargets,
       InteriorTargets > & targets )
@@ -436,7 +436,7 @@ void AssemblePartitionSparseTarget(
 
                if constexpr ( Entity == SemanticEntity::Cell )
                {
-                  AssemblePartitionCellRawCOODomain< KernelPolicy >(
+                  AssemblePartitionCellSparseDomain< KernelPolicy >(
                      integrands,
                      execution_context,
                      operator_context,
@@ -445,7 +445,7 @@ void AssemblePartitionSparseTarget(
                }
                else if constexpr ( Entity == SemanticEntity::BoundaryFacet )
                {
-                  AssemblePartitionBoundaryRawCOODomain< KernelPolicy >(
+                  AssemblePartitionBoundarySparseDomain< KernelPolicy >(
                      integrands,
                      execution_context,
                      operator_context,
@@ -454,7 +454,7 @@ void AssemblePartitionSparseTarget(
                }
                else
                {
-                  AssemblePartitionInteriorRawCOODomain< KernelPolicy >(
+                  AssemblePartitionInteriorSparseDomain< KernelPolicy >(
                      integrands,
                      execution_context,
                      operator_context,
@@ -516,7 +516,7 @@ void AssemblePartitionSparseTarget(
    {
       static_assert(
          dependent_false_v< SparseMatrixType >,
-         "Partition sparse assembly requires a PartitionRawCOOAssemblyTargets payload." );
+         "Partition sparse assembly requires a PartitionAssemblyTargets payload." );
    }
 }
 

@@ -30,6 +30,7 @@
  * type erasure, virtual dispatch, or per-application allocation.
  */
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/vectormapconcept.hpp"
 #include "gendil/Algebra/Vector/operations.hpp"
 #include "gendil/Utilities/checkedarithmetic.hpp"
@@ -118,6 +119,10 @@ private:
    std::size_t output_size_;
    std::size_t input_size_;
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<>
+struct linear_map_traits<ZeroVectorMap> : std::true_type {};
 
 namespace block_vector_map_detail {
 
@@ -413,6 +418,11 @@ private:
    size_t input_size_ = 0;
    size_t output_size_ = 0;
 };
+
+/// Block composition is linear only when every block in every row is known linear.
+template<class... Rows>
+struct linear_map_traits<BlockVectorMap<std::tuple<Rows...>>>
+   : std::bool_constant<(linear_map_detail::tuple_is_linear_v<Rows> && ...)> {};
 
 /**
  * @brief Construct a heterogeneous block vector map with value ownership.

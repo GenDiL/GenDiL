@@ -8,7 +8,7 @@
  *
  * transpose(a) exchanges the trial and test occurrences in a bilinear form.
  * Its result is an ordinary form: it can be added to compatible forms and passed
- * to MakeGenericOperator with the same named spaces, geometry and quadrature.
+ * to MakeWeakFormResidualOperator with the same named spaces, geometry and quadrature.
  * If the original operator maps U coefficients to V loads, the result maps V
  * coefficients to U loads and satisfies y^T A x = x^T A^T y.
  *

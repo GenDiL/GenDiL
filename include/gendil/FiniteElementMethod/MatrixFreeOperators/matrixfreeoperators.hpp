@@ -45,6 +45,9 @@
 // Analytic interpolation into scalar/vector tensor-product nodal fields.
 #include "nodalinterpolation.hpp"
 
+// Prescribed coordinate data sampled only at constrained finite-element nodes.
+#include "essentialvalues.hpp"
+
 // An operator to project a high dimension field onto the first subspace using L2 norm.
 #include "L2projectionoperator.hpp"
 
@@ -56,6 +59,12 @@
 
 // A generic operator built using a weak-form
 #include "GenericOperator/genericoperator.hpp"
+
+// Dirichlet RHS lifting from a linear weak form and prescribed nodal data.
+#include "dirichletrhs.hpp"
+
+// Strong prescribed-value equations for linear, affine, and nonlinear residuals.
+#include "dirichletresidualoperator.hpp"
 
 // Customization interface for native local-operator preparation and application.
 #include "GenericOperator/localoperatorcontract.hpp"

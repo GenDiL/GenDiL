@@ -98,10 +98,10 @@ bool TestMeshLocalGenericOperator()
    const auto integration_rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 3, 3 >{} );
 
-   const auto direct = MakeGenericOperator< SerialKernelConfiguration >(
+   const auto direct = MakeWeakFormResidualOperator< SerialKernelConfiguration >(
       form, context, integration_rule );
    const auto shared =
-      MakeGenericOperator< FullSharedSerialKernelConfiguration >(
+      MakeWeakFormResidualOperator< FullSharedSerialKernelConfiguration >(
          form, context, integration_rule );
 
    Vector input( space.GetNumberOfFiniteElementDofs() );
@@ -143,10 +143,10 @@ bool TestPartitionGlobalGenericOperator()
    const auto integration_rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 3, 3 >{} );
 
-   const auto direct = MakeGenericOperator< SerialKernelConfiguration >(
+   const auto direct = MakeWeakFormResidualOperator< SerialKernelConfiguration >(
       form, context, integration_rule );
    const auto shared =
-      MakeGenericOperator< FullSharedSerialKernelConfiguration >(
+      MakeWeakFormResidualOperator< FullSharedSerialKernelConfiguration >(
          form, context, integration_rule );
 
    Vector input( mixed_space.GetNumberOfFiniteElementDofs() );

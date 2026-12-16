@@ -269,12 +269,12 @@ bool TestScalarH1CSCAssemblyAgainstCSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto csc =
-      GenericAssembly< MatrixAssemblyType::CSC, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSC, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -336,12 +336,12 @@ bool TestVectorH1CSCAssemblyAgainstCSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto csc =
-      GenericAssembly< MatrixAssemblyType::CSC, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSC, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -401,7 +401,7 @@ bool TestScalarP0InteriorJumpCSCAssembly()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto csc =
-      GenericAssembly< MatrixAssemblyType::CSC, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSC, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );

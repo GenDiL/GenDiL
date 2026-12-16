@@ -154,7 +154,7 @@ int main()
    constexpr Integer num_quad_1d = 6;
    auto integration_rule = MakeIntegrationRule(
       IntegrationRuleNumPoints<num_quad_1d, num_quad_1d>{});
-   auto op = MakeGenericOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
+   auto op = MakeWeakFormResidualOperator<GlobalFaceKernelPolicy<num_quad_1d>>(
       sipdg_form,
       context,
       integration_rule);

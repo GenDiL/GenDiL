@@ -123,7 +123,7 @@ int main()
       auto integrand = integrate(cells, u * v);
 
       // Old path
-      auto old_op = MakeGenericOperator<KernelPolicy>(integrand, wf_ctx, integration_rule);
+      auto old_op = MakeWeakFormResidualOperator<KernelPolicy>(integrand, wf_ctx, integration_rule);
       Vector output_old_vec(ndofs);
       output_old_vec = 0.0;
       old_op(dofs_in_vec, output_old_vec);
@@ -167,7 +167,7 @@ int main()
       auto integrand = integrate(cells, dot(grad(u), grad(v)));
 
       // Old path
-      auto old_op = MakeGenericOperator<KernelPolicy>(integrand, wf_ctx, integration_rule);
+      auto old_op = MakeWeakFormResidualOperator<KernelPolicy>(integrand, wf_ctx, integration_rule);
       Vector output_old_vec(ndofs);
       output_old_vec = 0.0;
       old_op(dofs_in_vec, output_old_vec);
@@ -213,8 +213,8 @@ int main()
       auto integrand_grad = integrate(cells, dot(grad(u), grad(v)));
 
       // Reference: split into two old-path operators
-      auto old_val_op = MakeGenericOperator<KernelPolicy>(integrand_val, wf_ctx, integration_rule);
-      auto old_grad_op = MakeGenericOperator<KernelPolicy>(integrand_grad, wf_ctx, integration_rule);
+      auto old_val_op = MakeWeakFormResidualOperator<KernelPolicy>(integrand_val, wf_ctx, integration_rule);
+      auto old_grad_op = MakeWeakFormResidualOperator<KernelPolicy>(integrand_grad, wf_ctx, integration_rule);
 
       Vector output_ref_val_vec(ndofs);
       Vector output_ref_grad_vec(ndofs);

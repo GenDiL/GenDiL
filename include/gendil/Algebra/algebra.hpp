@@ -2,6 +2,13 @@
 //
 // SPDX-License-Identifier: (BSD-3-Clause)
 
+/// Semantic linearity and sums of maps over a common input/output space.
+#include "gendil/Algebra/linearmaptraits.hpp"
+#include "gendil/Algebra/piecewisevectormap.hpp"
+
+/// @ref gendil::PiecewiseMatrix restricts a piecewise sum to known-linear pieces.
+#include "gendil/Algebra/SparseMatrixTypes/Composite/piecewisematrix.hpp"
+
 // Componentwise arithmetic of fixed-size arrays and mixed array storage.
 #include "gendil/Algebra/arrayarithmetic.hpp"
 
@@ -43,6 +50,9 @@
 
 // Allocation-free heterogeneous tuple composition of rectangular vector maps.
 #include "gendil/Algebra/blockvectormap.hpp"
+
+// Essential DoF sets, Dirichlet RHS lifting, and constrained linear actions.
+#include "gendil/Algebra/Constraints/constraints.hpp"
 
 // The supported sparse matrix types.
 #include "gendil/Algebra/SparseMatrixTypes/sparsematrixtypes.hpp"

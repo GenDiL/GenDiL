@@ -60,7 +60,7 @@ void CellConstructor()
       }
       else return integrate(Cells<"mesh">{}, coefficient * TrialSpace<"w">{} * v);
    }();
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context,
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context,
       MakeIntegrationRule(IntegrationRuleNumPoints<3, 3>{}));
    (void)op;
 }
@@ -90,7 +90,7 @@ void PlusConstructor()
    // Only plus reads w. The unused minus space has the opposite rank, making
    // validating the wrong endpoint detectable by both the pass and fail cases.
    const auto form = integrate(InteriorFacets<"mesh">{}, plus(coefficient) * minus(TestSpace<"v">{}));
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context,
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context,
       MakeIntegrationRule(IntegrationRuleNumPoints<3>{}));
    (void)op;
 }

@@ -6,6 +6,7 @@
 
 #ifdef GENDIL_USE_HYPRE
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/CSR/csrmatrixview.hpp"
 #include "gendil/Interfaces/Hypre/hypreparcsrview.hpp"
 #include "gendil/Interfaces/Hypre/hypretypes.hpp"
@@ -204,6 +205,10 @@ struct HypreCSRMatrix
       return GetHypreParCSR();
    }
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class Backend>
+struct linear_map_traits<HypreCSRMatrix<Backend>> : std::true_type {};
 
 /** Return the local input-vector extent of a process-local Hypre CSR map. */
 template < typename Backend >

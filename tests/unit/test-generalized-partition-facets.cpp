@@ -114,7 +114,7 @@ bool CheckCanonicalInterface()
    linear_expected[8] = -linear_expected[3];
    y = 0; linear(x,y);
    ok = Check(y,linear_expected,"canonical bound-owner/view linear application") && ok;
-   auto raw = GenericAssembly<MatrixAssemblyType::RawCOO,Policy>(linear_form,context,rule);
+   auto raw = AssembleSparseMatrix<MatrixAssemblyType::RawCOO,Policy>(linear_form,context,rule);
    if constexpr (Policy::is_device_configuration) { GENDIL_DEVICE_SYNC; }
    Vector assembled(output_extent+3); assembled = 0;
    auto* result = assembled.ReadWriteHostData();

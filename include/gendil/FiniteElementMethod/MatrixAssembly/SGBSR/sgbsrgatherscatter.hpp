@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/prelude.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/matvecbackend.hpp"
 #include "gendil/Algebra/Vector/access.hpp"
@@ -471,6 +472,11 @@ struct RestrictionGatherToBsr
    }
 };
 
+/// Semantic linearity is independent of vector storage and application support.
+template<class Space>
+   requires DefaultBsrMappingSpace<Space>
+struct linear_map_traits<RestrictionGatherToBsr<Space>> : std::true_type {};
+
 /** @brief Scatter an element-block BSR vector through a completed restriction. */
 template < typename FiniteElementSpace >
    requires DefaultBsrMappingSpace< FiniteElementSpace >
@@ -553,6 +559,11 @@ private:
          y_fe );
    }
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class Space>
+   requires DefaultBsrMappingSpace<Space>
+struct linear_map_traits<RestrictionScatterFromBsr<Space>> : std::true_type {};
 
 // Compatibility names retained for one release. They contain no family
 // selection and all use the same semantic mapping implementation.

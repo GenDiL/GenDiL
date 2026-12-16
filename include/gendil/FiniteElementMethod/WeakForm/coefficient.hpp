@@ -12,6 +12,7 @@
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/KernelOperators/QuadraturePointIO/readquadraturelocalvalues.hpp"
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/KernelOperators/QuadraturePointFunctions/applymapping.hpp"
 
+#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -463,6 +464,7 @@ struct Coefficient : FieldBase
    static constexpr auto name = Name;
    static constexpr auto field_shape = Shape;
    using fn_type = Fn;
+   using input_types = std::tuple<Inputs...>;
 
    [[no_unique_address]] Fn fn;
 

@@ -110,14 +110,14 @@ template<class Form, class Context, class Rule>
 DenseMatrix Evaluate(const Form& form, const Context& context,
                      const Rule& rule, const Integer size)
 {
-   return Dense(MakeGenericOperator<KP>(form, context, rule), size);
+   return Dense(MakeWeakFormResidualOperator<KP>(form, context, rule), size);
 }
 
 template<class Form, class Context, class Rule>
 DenseMatrix AssembleGlobal(const Form& form, const Context& context,
                            const Rule& rule, const Integer size)
 {
-   const auto coo = GenericAssembly<MatrixAssemblyType::RawCOO, KP>(
+   const auto coo = AssembleSparseMatrix<MatrixAssemblyType::RawCOO, KP>(
       form, context, rule);
    DenseMatrix result(size * size, 0.0);
    const auto* rows = ReadHost(coo.rows);
@@ -195,11 +195,11 @@ bool CheckSplitting(const Context& context, const Rule& rule,
    }
    else
    {
-      const auto assembled = GenericAssembly<MatrixAssemblyType::BSR, KP>(
+      const auto assembled = AssembleSparseMatrix<MatrixAssemblyType::BSR, KP>(
          combined, context, rule);
       success = Check("local assembly of combined integral", combined_matrix,
                       Dense(assembled, size)) && success;
-      const auto assembled_split = GenericAssembly<MatrixAssemblyType::BSR, KP>(
+      const auto assembled_split = AssembleSparseMatrix<MatrixAssemblyType::BSR, KP>(
          split, context, rule);
       success = Check("local assembly of split integrals", combined_matrix,
                       Dense(assembled_split, size)) && success;
@@ -389,7 +389,7 @@ bool TestCurvedEdge()
                                   90.0 * average(squared_normal)) && success;
 
    // An existing operator must observe changes in the mesh node storage.
-   const auto existing_operator = MakeGenericOperator<KP>(actual, context, rule4);
+   const auto existing_operator = MakeWeakFormResidualOperator<KP>(actual, context, rule4);
    for (Integer cell = 0; cell < 2; ++cell)
    {
       for (Integer j = 0; j < 3; ++j)

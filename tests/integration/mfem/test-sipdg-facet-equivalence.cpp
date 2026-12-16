@@ -242,7 +242,7 @@ Matrix DenseOperator(const Operator& op, int n)
 template<class Policy, class Form, class Context, class Rule>
 Matrix Dense(const Form& form, const Context& context, const Rule& rule, int n)
 {
-   const auto op = MakeGenericOperator<Policy>(form, context, rule);
+   const auto op = MakeWeakFormResidualOperator<Policy>(form, context, rule);
    return DenseOperator(op, n);
 }
 

@@ -189,7 +189,7 @@ Matrix Dense(const Operator& op)
 
 template<class Policy, class Form, class Context, class Rule>
 Matrix Evaluate(const Form& form, const Context& context, const Rule& rule)
-{ return Dense(MakeGenericOperator<Policy>(form,context,rule)); }
+{ return Dense(MakeWeakFormResidualOperator<Policy>(form,context,rule)); }
 
 template<class Policy, class Local, class Global, class Rule>
 bool CheckForms(const Local& local, const Global& global, const Rule& rule, bool runtime)
@@ -271,8 +271,8 @@ bool CheckForms(const Local& local, const Global& global, const Rule& rule, bool
          success = Check("global action / independent assembly reference",
             Evaluate<Policy>(form,global,rule),reference) && success;
          success = Check("local BSR rows and neighbor columns",
-            Dense(GenericAssembly<MatrixAssemblyType::BSR,Policy>(form,local,rule)),reference) && success;
-         const auto raw = GenericAssembly<MatrixAssemblyType::RawCOO,Policy>(form,local,rule);
+            Dense(AssembleSparseMatrix<MatrixAssemblyType::BSR,Policy>(form,local,rule)),reference) && success;
+         const auto raw = AssembleSparseMatrix<MatrixAssemblyType::RawCOO,Policy>(form,local,rule);
          Matrix assembled{};
          const auto* rows = ReadHost(raw.rows);
          const auto* columns = ReadHost(raw.cols);

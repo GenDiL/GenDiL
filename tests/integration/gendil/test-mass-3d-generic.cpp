@@ -162,7 +162,7 @@ int TestMass()
       MakeIntegrationDomain<"mesh1">(mesh));
 
    auto generic_mass_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          weak_form,
          weak_form_context,
          integration_rule);
@@ -174,7 +174,7 @@ int TestMass()
    // --------------------------------------------------------------------------
 
    auto assembled_mass_matrix =
-      GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
          weak_form,
          weak_form_context,
          integration_rule);

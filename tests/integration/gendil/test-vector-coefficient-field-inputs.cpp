@@ -482,27 +482,27 @@ int TestVectorCoefficientFieldInputs()
       count_named_field_requirements_v<ValueAndGradientReqs, "w_vec"> == 1);
 
    auto cell_value_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          cell_value_form,
          wf_ctx,
          integration_rule);
    auto cell_gradient_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          cell_gradient_form,
          wf_ctx,
          integration_rule);
    auto cell_value_and_gradient_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          cell_value_and_gradient_form,
          wf_ctx,
          integration_rule);
    auto boundary_value_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          boundary_value_form,
          wf_ctx,
          integration_rule);
    auto boundary_gradient_op =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          boundary_gradient_form,
          wf_ctx,
          integration_rule);

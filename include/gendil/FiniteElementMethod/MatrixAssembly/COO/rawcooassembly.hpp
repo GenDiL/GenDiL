@@ -8,6 +8,7 @@
 #include "gendil/Algebra/SparseMatrixTypes/COO/rawcoo.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/COO/localinsertion.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/COO/rawcoolayout.hpp"
+#include "gendil/FiniteElementMethod/MatrixAssembly/COO/rawcooemissionplan.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/Generic/assemblydispatch.hpp"
 #include "gendil/FiniteElementMethod/MatrixAssembly/Generic/sparseassemblyvalidation.hpp"
 #include "gendil/FiniteElementMethod/WeakForm/weakform.hpp"
@@ -436,7 +437,8 @@ template<bool OnDevice, typename TripletView>
 auto MakePartitionRawCOOTarget(
    const TripletView& triplets,
    const RawCOOAssemblyLayout& layout,
-   GlobalIndex& next_offset)
+   GlobalIndex& next_offset,
+   RawCOOIdentitySlotMap = {})
 {
    return MakeRawCOOAssemblyTarget(
       MakeRawCOOTripletSlice(triplets, layout.nnz_raw, next_offset),
@@ -459,12 +461,50 @@ template<bool OnDevice, typename TripletView>
 auto MakePartitionRawCOOTarget(
    const TripletView& triplets,
    const RawCOOEntityBlockLayout& layout,
-   GlobalIndex& next_offset)
+   GlobalIndex& next_offset,
+   RawCOOIdentitySlotMap = {})
 {
    (void)OnDevice;
    return MakeRawCOOEntityBlockTarget(
       MakeRawCOOTripletSlice(triplets, layout.nnz_raw, next_offset),
       layout);
+}
+
+/** Bind a logical segment to compact storage; mapped destinations stay global. */
+template<bool OnDevice, typename TripletView>
+auto MakePartitionRawCOOTarget(
+   const TripletView& triplets,
+   const RawCOOAssemblyLayout& layout,
+   GlobalIndex& next_offset,
+   RawCOOAssemblyEntryMap entry_map)
+{
+   auto target = MakeRawCOOAssemblyTarget(
+      triplets,
+      gendil::GetKernelReadView<OnDevice>(layout),
+      entry_map.Slice(next_offset, layout.nnz_raw));
+   next_offset = CheckedAdd(
+      next_offset,
+      layout.nnz_raw,
+      "Partition RawCOO logical offset overflow.");
+   return target;
+}
+
+template<bool OnDevice, typename TripletView>
+auto MakePartitionRawCOOTarget(
+   const TripletView& triplets,
+   const RawCOOEntityBlockLayout& layout,
+   GlobalIndex& next_offset,
+   RawCOOAssemblyEntryMap entry_map)
+{
+   auto target = MakeRawCOOEntityBlockTarget(
+      triplets,
+      layout,
+      entry_map.Slice(next_offset, layout.nnz_raw));
+   next_offset = CheckedAdd(
+      next_offset,
+      layout.nnz_raw,
+      "Partition RawCOO logical offset overflow.");
+   return target;
 }
 
 /**
@@ -484,11 +524,13 @@ template<
    bool OnDevice,
    size_t Part,
    typename TripletView,
-   typename Layouts>
+   typename Layouts,
+   typename SlotMap = RawCOOIdentitySlotMap>
 auto MakePartitionRawCOOTargetTuple(
    const TripletView& triplets,
    const Layouts& layouts,
-   GlobalIndex& next_offset)
+   GlobalIndex& next_offset,
+   SlotMap slot_map = {})
 {
    constexpr size_t NumParts =
       std::tuple_size_v<std::remove_cvref_t<Layouts>>;
@@ -501,13 +543,15 @@ auto MakePartitionRawCOOTargetTuple(
       auto target = MakePartitionRawCOOTarget<OnDevice>(
          triplets,
          std::get<Part>(layouts),
-         next_offset);
+         next_offset,
+         slot_map);
       return std::tuple_cat(
          std::tuple{target},
          MakePartitionRawCOOTargetTuple<OnDevice, Part + 1>(
             triplets,
             layouts,
-            next_offset));
+            next_offset,
+            slot_map));
    }
 }
 
@@ -523,20 +567,40 @@ auto MakePartitionRawCOOTargetTuple(
  * @param next_offset In/out cursor advanced across all four segments.
  * @return Four borrowed RawCOO targets preserving the quadrant ordering.
  */
-template<bool OnDevice, typename TripletView, class MM, class MP, class PM, class PP>
+template<
+   bool OnDevice,
+   typename TripletView,
+   class MM,
+   class MP,
+   class PM,
+   class PP,
+   class SlotMap = RawCOOIdentitySlotMap>
 auto MakePartitionInteriorRawCOOTarget(
    const TripletView& triplets,
    const RawCOOInteriorFaceTargets<MM, MP, PM, PP>& layouts,
-   GlobalIndex& next_offset)
+   GlobalIndex& next_offset,
+   SlotMap slot_map = {})
 {
    auto minus_minus = MakePartitionRawCOOTarget<OnDevice>(
-      triplets, layouts.minus_minus, next_offset);
+      triplets,
+      layouts.minus_minus,
+      next_offset,
+      slot_map);
    auto minus_plus = MakePartitionRawCOOTarget<OnDevice>(
-      triplets, layouts.minus_plus, next_offset);
+      triplets,
+      layouts.minus_plus,
+      next_offset,
+      slot_map);
    auto plus_minus = MakePartitionRawCOOTarget<OnDevice>(
-      triplets, layouts.plus_minus, next_offset);
+      triplets,
+      layouts.plus_minus,
+      next_offset,
+      slot_map);
    auto plus_plus = MakePartitionRawCOOTarget<OnDevice>(
-      triplets, layouts.plus_plus, next_offset);
+      triplets,
+      layouts.plus_plus,
+      next_offset,
+      slot_map);
    return RawCOOInteriorFaceTargets{
       minus_minus,
       minus_plus,
@@ -561,11 +625,13 @@ template<
    bool OnDevice,
    size_t Part,
    typename TripletView,
-   typename Layouts>
+   typename Layouts,
+   typename SlotMap = RawCOOIdentitySlotMap>
 auto MakePartitionInteriorRawCOOTargetTuple(
    const TripletView& triplets,
    const Layouts& layouts,
-   GlobalIndex& next_offset)
+   GlobalIndex& next_offset,
+   SlotMap slot_map = {})
 {
    constexpr size_t NumParts =
       std::tuple_size_v<std::remove_cvref_t<Layouts>>;
@@ -578,13 +644,15 @@ auto MakePartitionInteriorRawCOOTargetTuple(
       auto target = MakePartitionInteriorRawCOOTarget<OnDevice>(
          triplets,
          std::get<Part>(layouts),
-         next_offset);
+         next_offset,
+         slot_map);
       return std::tuple_cat(
          std::tuple{target},
          MakePartitionInteriorRawCOOTargetTuple<OnDevice, Part + 1>(
             triplets,
             layouts,
-            next_offset));
+            next_offset,
+            slot_map));
    }
 }
 
@@ -606,26 +674,41 @@ auto MakePartitionInteriorRawCOOTargetTuple(
  * A verification failure is reported unless the layouts cover the buffer
  * capacity exactly.
  */
-template<bool OnDevice, typename Buffer, typename CellLayouts,
-   typename BoundaryLayouts, typename InteriorLayouts>
+template<
+   bool OnDevice,
+   typename Buffer,
+   typename CellLayouts,
+   typename BoundaryLayouts,
+   typename InteriorLayouts,
+   typename SlotMap = RawCOOIdentitySlotMap>
 auto MakePartitionRawCOOTargetBundle(
    Buffer& buffer,
    const CellLayouts& cell_layouts,
    const BoundaryLayouts& boundary_layouts,
-   const InteriorLayouts& interior_layouts)
+   const InteriorLayouts& interior_layouts,
+   SlotMap slot_map = {})
 {
-   auto triplets = GetKernelReadWriteView<OnDevice>(buffer);
+   auto triplets = gendil::GetKernelReadWriteView<OnDevice>(buffer);
    GlobalIndex next_offset = 0;
    auto cells = MakePartitionRawCOOTargetTuple<OnDevice, 0>(
-      triplets, cell_layouts, next_offset);
+      triplets,
+      cell_layouts,
+      next_offset,
+      slot_map);
    auto boundaries = MakePartitionRawCOOTargetTuple<OnDevice, 0>(
-      triplets, boundary_layouts, next_offset);
+      triplets,
+      boundary_layouts,
+      next_offset,
+      slot_map);
    auto interiors = MakePartitionInteriorRawCOOTargetTuple<OnDevice, 0>(
-      triplets, interior_layouts, next_offset);
+      triplets,
+      interior_layouts,
+      next_offset,
+      slot_map);
    GENDIL_VERIFY(
-      next_offset == static_cast<GlobalIndex>(triplets.nnz_raw),
+      next_offset == slot_map.SourceCapacity(triplets.nnz_raw),
       "Partition RawCOO targets do not cover the allocated triplet buffer.");
-   return PartitionRawCOOAssemblyTargets{
+   return PartitionAssemblyTargets{
       cells,
       boundaries,
       interiors};
@@ -725,11 +808,13 @@ template<
    class KernelPolicy,
    class WeakForm,
    class WeakFormContext,
-   class IntegrationRule >
+   class IntegrationRule,
+   class Policies = details::OutputPolicySequence<> >
 auto GenericRawCOOAssembly(
    const WeakForm& weak_form,
    const WeakFormContext& wf_ctx,
-   const IntegrationRule& integration_rule )
+   const IntegrationRule& integration_rule,
+   const Policies& policies = {} )
 {
    const auto can_instantiate =
       details::ValidateSparseAssemblyInputs<
@@ -739,6 +824,12 @@ auto GenericRawCOOAssembly(
 
    if constexpr (can_instantiate)
    {
+      constexpr auto policy_trial_name = weak_form_traits::only_trial_field_name_v<WeakForm>;
+      constexpr auto policy_test_name = weak_form_traits::only_test_field_name_v<WeakForm>;
+      details::ValidateOutputPolicyExtents(
+         policies,
+         GetAlgebraicDofExtent(wf_ctx.template GetFiniteElementField<policy_test_name>().space),
+         GetAlgebraicDofExtent(wf_ctx.template GetFiniteElementField<policy_trial_name>().space));
       if constexpr ( is_zero< WeakForm > )
       {
          constexpr auto TrialName = weak_form_traits::only_trial_field_name_v< WeakForm >;
@@ -860,20 +951,42 @@ auto GenericRawCOOAssembly(
                   std::make_index_sequence<
                      std::tuple_size_v<decltype(interior_layouts)>>{}),
                "Partition RawCOO capacity overflow.");
-            auto coo_buffer =
-               details::MakeAssemblyRawCOOTripletBuffer<
-                  on_device,
-                  Real,
-                  GlobalIndex>(
-                     GetAlgebraicDofExtent(test_space),
-                     GetAlgebraicDofExtent(trial_space),
-                     nnz_raw);
-            auto coo_targets =
-               details::MakePartitionRawCOOTargetBundle<on_device>(
-                  coo_buffer,
-                  cell_layouts,
-                  boundary_layouts,
-                  interior_layouts);
+            auto plan = [&]
+            {
+               if constexpr (details::HasLocalOutputPolicies<Policies>)
+                  return details::MakePartitionRawCOOEmissionPlan<KernelPolicy>(
+                     nnz_raw,
+                     partition,
+                     trial_space,
+                     test_space,
+                     cell_layouts,
+                     boundary_layouts,
+                     interior_layouts,
+                     policies);
+               else return details::RawCOOIdentitySlotMap{};
+            }();
+            const GlobalIndex retained = [&]
+            {
+               if constexpr (details::HasLocalOutputPolicies<Policies>)
+                  return plan.retained_slot_count;
+               else return nnz_raw;
+            }();
+            auto coo_buffer = details::MakeAssemblyRawCOOTripletBuffer<on_device>(
+               GetAlgebraicDofExtent(test_space),
+               GetAlgebraicDofExtent(trial_space),
+               retained);
+            auto slot_map = [&]
+            {
+               if constexpr (details::HasLocalOutputPolicies<Policies>)
+                  return plan.entry_map;
+               else return plan;
+            }();
+            auto coo_targets = details::MakePartitionRawCOOTargetBundle<on_device>(
+               coo_buffer,
+               cell_layouts,
+               boundary_layouts,
+               interior_layouts,
+               slot_map);
             AssembleSparseTarget<KernelPolicy>(
                weak_form,
                wf_ctx,
@@ -904,16 +1017,47 @@ auto GenericRawCOOAssembly(
                has_interior_facet_contributions_v<WeakForm>>(
                   domain_mesh,
                   block_entry_count);
-            auto coo_buffer =
-               details::MakeAssemblyRawCOOTripletBuffer<
-                  on_device,
-                  Real,
-                  GlobalIndex>(
-                     GetAlgebraicDofExtent(test_space),
-                     GetAlgebraicDofExtent(trial_space),
-                     layout.nnz_raw);
-            auto coo_target =
-               MakeRawCOOAssemblyTarget<on_device>(coo_buffer, layout);
+            auto plan = [&]
+            {
+               if constexpr (details::HasLocalOutputPolicies<Policies>)
+               {
+                  return details::MakeRawCOOEmissionPlan<KernelPolicy>(
+                     layout.nnz_raw,
+                     [&](GlobalIndex* flags)
+                     {
+                        details::FlagRawCOOCellLayout<KernelPolicy,
+                           has_interior_facet_contributions_v<WeakForm>>(
+                              layout,
+                              domain_mesh,
+                              trial_space,
+                              test_space,
+                              policies,
+                              flags,
+                              0);
+                     });
+               }
+               else return details::RawCOOIdentitySlotMap{};
+            }();
+            const GlobalIndex retained = [&]
+            {
+               if constexpr (details::HasLocalOutputPolicies<Policies>)
+                  return plan.retained_slot_count;
+               else return layout.nnz_raw;
+            }();
+            auto coo_buffer = details::MakeAssemblyRawCOOTripletBuffer<on_device>(
+               GetAlgebraicDofExtent(test_space),
+               GetAlgebraicDofExtent(trial_space),
+               retained);
+            auto slot_map = [&]
+            {
+               if constexpr (details::HasLocalOutputPolicies<Policies>)
+                  return plan.entry_map;
+               else return plan;
+            }();
+            auto coo_target = MakeRawCOOAssemblyTarget(
+               GetKernelReadWriteView<on_device>(coo_buffer),
+               GetKernelReadView<on_device>(layout),
+               slot_map);
             AssembleSparseTarget<KernelPolicy>(
                weak_form,
                wf_ctx,

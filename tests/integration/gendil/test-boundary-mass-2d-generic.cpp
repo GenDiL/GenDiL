@@ -147,7 +147,7 @@ int TestBoundaryMass()
    );
 
    auto generic_boundary_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          boundary_mass_wf,
          boundary_wf_context,
          int_rules
@@ -159,7 +159,7 @@ int TestBoundaryMass()
    // Generic assembled BSR matrix
    // --------------------------------------------------------------------------
 
-   auto boundary_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto boundary_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       boundary_mass_wf,
       boundary_wf_context,
       int_rules

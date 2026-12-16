@@ -21,7 +21,7 @@ void AssembleSparseTarget(const Form& form, const Context& context, const Rule& 
 
 template<class KernelPolicy, class WeakForm, class WeakFormContext, class IntegrationRule, class SparseMatrixType>
 requires std::is_copy_constructible_v<SparseMatrixType>
-void GenericAssembly(const WeakForm& form, const WeakFormContext& context,
+void AssembleSparseMatrix(const WeakForm& form, const WeakFormContext& context,
    const IntegrationRule& rule, SparseMatrixType& target)
 {
    if constexpr (weak_form_uses_partition_integration_domain_v<WeakForm, WeakFormContext>)

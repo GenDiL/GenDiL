@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/COO/rawcootripletbuffer.hpp"
 
 #include <type_traits>
@@ -32,6 +33,10 @@ struct RawCOOTripletView
    IndexType * cols = nullptr;
    ValueType * values = nullptr;
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class ValueType, class IndexType>
+struct linear_map_traits<RawCOOTripletView<ValueType, IndexType>> : std::true_type {};
 
 /// Return a host read view, synchronizing every triplet array to host as needed.
 template < typename ValueType, typename IndexType >

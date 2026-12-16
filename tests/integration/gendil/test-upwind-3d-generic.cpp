@@ -192,7 +192,7 @@ int TestFacetOnlyXDirection()
    );
 
    auto generic_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          facet_only_wf,
          wf_context,
          integration_rule
@@ -201,7 +201,7 @@ int TestFacetOnlyXDirection()
    generic_operator(u_h, v_h_generic);
 
    auto assembled_matrix =
-      GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
          facet_only_wf,
          wf_context,
          integration_rule
@@ -327,12 +327,12 @@ int TestFullAdvectionXDirection()
    );
 
    auto generic_operator =
-      MakeGenericOperator<KernelPolicy>(wf, wf_context, integration_rule);
+      MakeWeakFormResidualOperator<KernelPolicy>(wf, wf_context, integration_rule);
 
    generic_operator(u_h, v_h_generic);
 
    auto assembled_matrix =
-      GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(wf, wf_context, integration_rule);
+      AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(wf, wf_context, integration_rule);
 
    assembled_matrix(u_h, v_h_matrix);
 

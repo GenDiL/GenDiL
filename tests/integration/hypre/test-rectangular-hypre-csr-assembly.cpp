@@ -224,24 +224,24 @@ bool TestRectangularDirection(
    using KernelPolicy = SerialKernelConfiguration;
 
    auto native =
-      GenericAssembly<MatrixAssemblyType::CSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::CSR, KernelPolicy>(
          form,
          context,
          integration_rule,
          HostCSRBackend<>{});
    auto raw =
-      GenericAssembly<MatrixAssemblyType::RawCOO, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::RawCOO, KernelPolicy>(
          form,
          context,
          integration_rule);
    auto hypre =
-      GenericAssembly<MatrixAssemblyType::HypreCSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::HypreCSR, KernelPolicy>(
          form,
          context,
          integration_rule,
          HypreCSRHostBackend{});
    auto generic =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          form,
          context,
          integration_rule);
@@ -298,18 +298,18 @@ bool TestRectangularDirection(
       CheckVectorNear(
          native_result,
          expected,
-         "Native rectangular CSR action disagrees with MakeGenericOperator.") &&
+         "Native rectangular CSR action disagrees with MakeWeakFormResidualOperator.") &&
       success;
    success =
       CheckVectorNear(
          hypre_result,
          expected,
-         "Rank-one rectangular HypreCSR action disagrees with MakeGenericOperator.") &&
+         "Rank-one rectangular HypreCSR action disagrees with MakeWeakFormResidualOperator.") &&
       success;
 
 #ifdef GENDIL_USE_HYPRE_DEVICE
    auto device_hypre =
-      GenericAssembly<MatrixAssemblyType::HypreCSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::HypreCSR, KernelPolicy>(
          form,
          context,
          integration_rule,
@@ -320,7 +320,7 @@ bool TestRectangularDirection(
       CheckVectorNear(
          device_result,
          expected,
-         "Device rectangular HypreCSR action disagrees with MakeGenericOperator.") &&
+         "Device rectangular HypreCSR action disagrees with MakeWeakFormResidualOperator.") &&
       success;
 #endif
 

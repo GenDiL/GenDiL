@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/Algebra/SparseMatrixTypes/matvecbackend.hpp"
 #include "gendil/Algebra/Vector/access.hpp"
 #include "gendil/prelude.hpp"
@@ -190,6 +191,12 @@ private:
       return bsr_size;
    }
 };
+
+/// Custom gather/scatter callbacks must also declare linearity of their actions.
+template<class BSRType, class TrialGather, class TestScatter>
+struct linear_map_traits<SGBSRMatrix<BSRType, TrialGather, TestScatter>>
+   : std::bool_constant<is_linear_map_v<BSRType> &&
+      is_linear_map_v<TrialGather> && is_linear_map_v<TestScatter>> {};
 
 /** Return the external finite-element input extent of an SGBSR matrix. */
 template < typename BSRType, typename TrialGather, typename TestScatter >

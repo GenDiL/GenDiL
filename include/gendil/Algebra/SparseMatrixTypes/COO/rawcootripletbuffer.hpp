@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "gendil/Algebra/linearmaptraits.hpp"
 #include "gendil/prelude.hpp"
 #include "gendil/Utilities/MemoryManagement/synchostdevicearray.hpp"
 
@@ -60,6 +61,10 @@ struct RawCOOTripletBuffer
 
    ~RawCOOTripletBuffer() = default;
 };
+
+/// Semantic linearity is independent of vector storage and application support.
+template<class ValueType, class IndexType>
+struct linear_map_traits<RawCOOTripletBuffer<ValueType, IndexType>> : std::true_type {};
 
 namespace details
 {

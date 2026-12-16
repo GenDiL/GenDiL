@@ -46,3 +46,6 @@
 
 // Summarize integrands and forms, including reads, outputs, zeros, and domain/entity selection.
 #include "gendil/FiniteElementMethod/WeakForm/WeakFormTraits/signatures.hpp"
+
+/// Classify strict residual linearity in the complete callable input vector.
+#include "gendil/FiniteElementMethod/WeakForm/WeakFormTraits/linearity.hpp"

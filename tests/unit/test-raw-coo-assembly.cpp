@@ -555,19 +555,19 @@ bool TestScalarL2CellMassRawCOOAgainstBSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
       FinalizeRawCOOToCOOHost( raw_coo );
    auto direct_coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -655,19 +655,19 @@ bool TestVectorL2CellMassRawCOOAgainstSGBSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
       FinalizeRawCOOToCOOHost( raw_coo );
    auto direct_coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -771,19 +771,19 @@ bool TestVectorBoundaryFaceMassCOOAgainstSGBSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
       FinalizeRawCOOToCOOHost( raw_coo );
    auto direct_coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -885,19 +885,19 @@ bool TestScalarH1CellMassRawCOOPreservesDuplicatesAgainstSGBSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
       FinalizeRawCOOToCOOHost( raw_coo );
    auto direct_coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule,
@@ -1004,14 +1004,14 @@ bool TestVectorH1CellMassRawCOOAgainstDenseReference()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
       FinalizeRawCOOToCOOHost( raw_coo );
    auto direct_coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -1098,7 +1098,7 @@ bool TestScalarP0InteriorJumpAnalyticRawCOO()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -1200,19 +1200,19 @@ bool TestVectorP0InteriorJumpAnalyticRawCOO()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
       FinalizeRawCOOToCOOHost( raw_coo );
    auto direct_coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -1365,22 +1365,22 @@ bool TestScalarBoundaryFaceMassCOOAgainstGenericAndBSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto generic_operator =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -1441,22 +1441,22 @@ bool TestScalarInteriorJumpCOOAgainstGenericAndBSR()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto generic_operator =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -1524,22 +1524,22 @@ bool TestScalarCombinedFaceCOOOffsetsAndAccumulation()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw_coo =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
    auto generic_operator =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          wf_context,
          integration_rule );
@@ -1647,24 +1647,24 @@ bool CheckTensorProductFacetAssembly(
       MakeIntegrationRule( IntegrationRuleNumPoints< 3, 3 >{} );
 
    auto raw =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          context,
          integration_rule );
    auto finalized = FinalizeRawCOOToCOOHost( raw );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          weak_form,
          context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          context,
          integration_rule,
          HostBSRBackend<>{} );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          context,
          integration_rule );
@@ -1713,15 +1713,15 @@ bool CheckTensorProductFacetAssembly(
    success = CheckVectorNear(
       raw_result,
       expected,
-      "Finalized tensor-product facet RawCOO action disagrees with MakeGenericOperator." ) && success;
+      "Finalized tensor-product facet RawCOO action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckVectorNear(
       csr_result,
       expected,
-      "Tensor-product facet CSR action disagrees with MakeGenericOperator." ) && success;
+      "Tensor-product facet CSR action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckVectorNear(
       sgbsr_result,
       expected,
-      "Tensor-product facet SGBSR action disagrees with MakeGenericOperator." ) && success;
+      "Tensor-product facet SGBSR action disagrees with MakeWeakFormResidualOperator." ) && success;
 
    return success;
 }
@@ -1746,12 +1746,12 @@ bool CheckTensorProductCellSGBSR( const FESpace & fe_space )
    const auto integration_rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 3, 3 >{} );
    const auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          form,
          context,
          integration_rule,
@@ -1770,7 +1770,7 @@ bool CheckTensorProductCellSGBSR( const FESpace & fe_space )
    return CheckVectorNear(
       actual,
       expected,
-      "Tensor-product cell SGBSR action disagrees with MakeGenericOperator." );
+      "Tensor-product cell SGBSR action disagrees with MakeWeakFormResidualOperator." );
 }
 
 bool TestTensorProductFacetRawCOOAndCSRAgainstGeneric()
@@ -1879,24 +1879,24 @@ bool CheckFacetAssemblyCase(
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          weak_form,
          context,
          integration_rule );
    auto finalized = FinalizeRawCOOToCOOHost( raw );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          weak_form,
          context,
          integration_rule );
    auto sgbsr =
-      GenericAssembly< MatrixAssemblyType::SGBSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::SGBSR, KernelPolicy >(
          weak_form,
          context,
          integration_rule,
          HostBSRBackend<>{} );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          context,
          integration_rule );
@@ -1938,15 +1938,15 @@ bool CheckFacetAssemblyCase(
    success = CheckVectorNear(
       raw_result,
       expected,
-      "Finalized facet RawCOO action disagrees with MakeGenericOperator." ) && success;
+      "Finalized facet RawCOO action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckVectorNear(
       csr_result,
       expected,
-      "Facet CSR action disagrees with MakeGenericOperator." ) && success;
+      "Facet CSR action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckVectorNear(
       sgbsr_result,
       expected,
-      "Facet SGBSR action disagrees with MakeGenericOperator." ) && success;
+      "Facet SGBSR action disagrees with MakeWeakFormResidualOperator." ) && success;
 
    const Real * expected_data = expected.ReadHostData();
    bool has_nonzero = false;
@@ -2138,7 +2138,7 @@ bool TestScalarH1FacetRawCOOAndCSRAgainstGeneric()
          exact_data[row] = exact_values[row];
       }
       const auto generic =
-         MakeGenericOperator< SerialKernelConfiguration >(
+         MakeWeakFormResidualOperator< SerialKernelConfiguration >(
             form, context, integration_rule );
       success = CheckRectangularAction(
          generic, input, exact,
@@ -2364,33 +2364,33 @@ bool TestRectangularP1TrialP2TestCellAssembly()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto finalized = FinalizeRawCOOToCOOHost( raw );
    auto coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto csc =
-      GenericAssembly< MatrixAssemblyType::CSC, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSC, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -2463,27 +2463,27 @@ bool TestRectangularP1TrialP2TestCellAssembly()
       finalized,
       x,
       expected,
-      "Finalized rectangular RawCOO action disagrees with MakeGenericOperator." ) && success;
+      "Finalized rectangular RawCOO action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       coo,
       x,
       expected,
-      "Rectangular COO action disagrees with MakeGenericOperator." ) && success;
+      "Rectangular COO action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       csr,
       x,
       expected,
-      "Rectangular CSR action disagrees with MakeGenericOperator." ) && success;
+      "Rectangular CSR action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       csc,
       x,
       expected,
-      "Rectangular CSC action disagrees with MakeGenericOperator." ) && success;
+      "Rectangular CSC action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       bsr,
       x,
       expected,
-      "Rectangular cell BSR action disagrees with MakeGenericOperator." ) && success;
+      "Rectangular cell BSR action disagrees with MakeWeakFormResidualOperator." ) && success;
 
    return success;
 }
@@ -2516,33 +2516,33 @@ bool TestRectangularP1TrialP2TestAffineBoundaryAssembly()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto finalized = FinalizeRawCOOToCOOHost( raw );
    auto coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto csc =
-      GenericAssembly< MatrixAssemblyType::CSC, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSC, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -2734,33 +2734,33 @@ bool TestRectangularP2TrialP1TestOrientedInteriorAssembly()
    using KernelPolicy = SerialKernelConfiguration;
 
    auto raw =
-      GenericAssembly< MatrixAssemblyType::RawCOO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::RawCOO, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto finalized = FinalizeRawCOOToCOOHost( raw );
    auto coo =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto csr =
-      GenericAssembly< MatrixAssemblyType::CSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto csc =
-      GenericAssembly< MatrixAssemblyType::CSC, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::CSC, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto bsr =
-      GenericAssembly< MatrixAssemblyType::BSR, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::BSR, KernelPolicy >(
          form,
          context,
          integration_rule );
    auto generic =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          form,
          context,
          integration_rule );
@@ -2899,27 +2899,27 @@ bool TestRectangularP2TrialP1TestOrientedInteriorAssembly()
       finalized,
       x,
       expected,
-      "Reverse-interior RawCOO action disagrees with MakeGenericOperator." ) && success;
+      "Reverse-interior RawCOO action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       coo,
       x,
       expected,
-      "Reverse-interior COO action disagrees with MakeGenericOperator." ) && success;
+      "Reverse-interior COO action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       csr,
       x,
       expected,
-      "Reverse-interior CSR action disagrees with MakeGenericOperator." ) && success;
+      "Reverse-interior CSR action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       csc,
       x,
       expected,
-      "Reverse-interior CSC action disagrees with MakeGenericOperator." ) && success;
+      "Reverse-interior CSC action disagrees with MakeWeakFormResidualOperator." ) && success;
    success = CheckRectangularAction(
       bsr,
       x,
       expected,
-      "Reverse-interior BSR action disagrees with MakeGenericOperator." ) && success;
+      "Reverse-interior BSR action disagrees with MakeWeakFormResidualOperator." ) && success;
 
    return success;
 }
@@ -2952,7 +2952,7 @@ bool TestPartitionScalarCellRawCOOUsesAlgebraicExtents()
       MakeIntegrationDomain<"mesh">(partition));
    auto rule = MakeIntegrationRule(IntegrationRuleNumPoints<3>{});
 
-   auto raw = GenericAssembly<
+   auto raw = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
       SerialKernelConfiguration>(
          weak_form,
@@ -2997,7 +2997,7 @@ bool TestPartitionScalarCellRawCOOUsesAlgebraicExtents()
          "Partition RawCOO part-1 coordinate missed its shifted algebraic range.") && success;
    }
 
-   auto matrix_free = MakeGenericOperator<SerialKernelConfiguration>(
+   auto matrix_free = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       weak_form,
       context,
       rule);
@@ -3060,7 +3060,7 @@ bool TestPartitionSharedCoordinateCellRawCOOReduction()
    const auto rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 3 >{} );
 
-   auto raw = GenericAssembly<
+   auto raw = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
       SerialKernelConfiguration >(
          weak_form,
@@ -3069,7 +3069,7 @@ bool TestPartitionSharedCoordinateCellRawCOOReduction()
    auto coo = FinalizeRawCOOToCOOHost( raw );
    auto csr = FinalizeRawCOOToCSRHost( raw );
    auto csc = FinalizeRawCOOToCSCHost( raw );
-   auto matrix_free = MakeGenericOperator< SerialKernelConfiguration >(
+   auto matrix_free = MakeWeakFormResidualOperator< SerialKernelConfiguration >(
       weak_form,
       context,
       rule );
@@ -3163,27 +3163,27 @@ bool TestPartitionHeterogeneousGlobalFacetRawCOO()
    const auto rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 4 >{} );
 
-   const auto raw = GenericAssembly<
+   const auto raw = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
       SerialKernelConfiguration >(
          weak_form,
          context,
          rule );
    const auto coo = FinalizeRawCOOToCOOHost( raw );
-   const auto csr = GenericAssembly<
+   const auto csr = AssembleSparseMatrix<
       MatrixAssemblyType::CSR,
       SerialKernelConfiguration >(
          weak_form,
          context,
          rule );
-   const auto csc = GenericAssembly<
+   const auto csc = AssembleSparseMatrix<
       MatrixAssemblyType::CSC,
       SerialKernelConfiguration >(
          weak_form,
          context,
          rule );
 #ifdef GENDIL_USE_HYPRE
-   const auto hypre = GenericAssembly<
+   const auto hypre = AssembleSparseMatrix<
       MatrixAssemblyType::HypreCSR,
       SerialKernelConfiguration >(
          weak_form,
@@ -3192,7 +3192,7 @@ bool TestPartitionHeterogeneousGlobalFacetRawCOO()
          HypreCSRHostBackend{} );
 #endif
    const auto matrix_free =
-      MakeGenericOperator< SerialKernelConfiguration >(
+      MakeWeakFormResidualOperator< SerialKernelConfiguration >(
          weak_form,
          context,
          rule );
@@ -3335,7 +3335,7 @@ bool TestPartitionH1GlobalFacetAliasesAndExplicitPlacement()
       MakeIntegrationDomain< "mesh" >( partition ) );
    const auto rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 3 >{} );
-   const auto raw = GenericAssembly<
+   const auto raw = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
       SerialKernelConfiguration >(
          weak_form,
@@ -3343,7 +3343,7 @@ bool TestPartitionH1GlobalFacetAliasesAndExplicitPlacement()
          rule );
    const auto coo = FinalizeRawCOOToCOOHost( raw );
    const auto matrix_free =
-      MakeGenericOperator< SerialKernelConfiguration >(
+      MakeWeakFormResidualOperator< SerialKernelConfiguration >(
          weak_form,
          context,
          rule );
@@ -3572,15 +3572,15 @@ bool TestPartitionVectorTensorProductRawCOOAndCSRAgainstGeneric()
       const char * coo_message,
       const char * csr_message )
    {
-      const auto raw = GenericAssembly<
+      const auto raw = AssembleSparseMatrix<
          MatrixAssemblyType::RawCOO,
          SerialKernelConfiguration >( form, context, rule );
       const auto coo = FinalizeRawCOOToCOOHost( raw );
-      const auto csr = GenericAssembly<
+      const auto csr = AssembleSparseMatrix<
          MatrixAssemblyType::CSR,
          SerialKernelConfiguration >( form, context, rule );
       const auto matrix_free =
-         MakeGenericOperator< SerialKernelConfiguration >(
+         MakeWeakFormResidualOperator< SerialKernelConfiguration >(
             form,
             context,
             rule );

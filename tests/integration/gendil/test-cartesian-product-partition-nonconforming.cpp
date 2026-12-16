@@ -219,7 +219,7 @@ Vector ApplyNonconformingForm(
       MakeIntegrationDomain<"mesh">(partition));
    const auto rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<5, 5, 5>{});
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, context, rule);
    return Apply(op, input);
 }
@@ -251,7 +251,7 @@ Vector ApplyNonconformingSparseForm(
       MakeIntegrationDomain<"mesh">(partition));
    const auto rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<5, 5, 5>{});
-   const auto coo = GenericAssembly<
+   const auto coo = AssembleSparseMatrix<
       MatrixAssemblyType::COO,
       SerialKernelConfiguration>(form, context, rule);
    return Apply(coo, input);
@@ -428,7 +428,7 @@ bool TestH1NonconformingSmoke()
       MakeIntegrationDomain<"mesh">(product));
    const auto rule =
       MakeIntegrationRule(IntegrationRuleNumPoints<5, 5, 5>{});
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(
       form, context, rule);
    Vector input(space.GetNumberOfFiniteElementDofs());
    input.WriteHostData();
@@ -467,21 +467,21 @@ bool TestVectorRawCOONonconformingValuesAndGradients()
       const auto context = MakeWeakFormContext(
          MakeTrialField< "vector_u" >( space ),
          MakeIntegrationDomain< "mesh" >( partition ) );
-      const auto raw = GenericAssembly<
+      const auto raw = AssembleSparseMatrix<
          MatrixAssemblyType::RawCOO,
          SerialKernelConfiguration >(
             form,
             context,
             rule );
       const auto coo = FinalizeRawCOOToCOOHost( raw );
-      const auto csr = GenericAssembly<
+      const auto csr = AssembleSparseMatrix<
          MatrixAssemblyType::CSR,
          SerialKernelConfiguration >(
             form,
             context,
             rule );
       const auto matrix_free =
-         MakeGenericOperator< SerialKernelConfiguration >(
+         MakeWeakFormResidualOperator< SerialKernelConfiguration >(
             form,
             context,
             rule );

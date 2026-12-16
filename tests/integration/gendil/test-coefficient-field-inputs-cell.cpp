@@ -161,42 +161,42 @@ int TestCoefficientFieldInputsCell()
       MakeTrialField<"u">(fe_space),
       MakeIntegrationDomain<"mesh">(mesh));
 
-   auto ref_25_op = MakeGenericOperator<KernelPolicy>(
+   auto ref_25_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, constant_25 * u * v),
       ref_ctx,
       integration_rule);
 
-   auto ref_1_op = MakeGenericOperator<KernelPolicy>(
+   auto ref_1_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, constant_1 * u * v),
       ref_ctx,
       integration_rule);
 
-   auto ref_55_op = MakeGenericOperator<KernelPolicy>(
+   auto ref_55_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, constant_55 * u * v),
       ref_ctx,
       integration_rule);
 
-   auto ref_affine_gradient_op = MakeGenericOperator<KernelPolicy>(
+   auto ref_affine_gradient_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, constant_affine_gradient * u * v),
       ref_ctx,
       integration_rule);
 
-   auto value_op = MakeGenericOperator<KernelPolicy>(
+   auto value_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, field_value_coeff * u * v),
       wf_ctx,
       integration_rule);
 
-   auto gradient_op = MakeGenericOperator<KernelPolicy>(
+   auto gradient_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, field_gradient_coeff * u * v),
       wf_ctx,
       integration_rule);
 
-   auto value_and_gradient_op = MakeGenericOperator<KernelPolicy>(
+   auto value_and_gradient_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, value_and_gradient_coeff * u * v),
       wf_ctx,
       integration_rule);
 
-   auto multiple_fields_op = MakeGenericOperator<KernelPolicy>(
+   auto multiple_fields_op = MakeWeakFormResidualOperator<KernelPolicy>(
       integrate(cells, multiple_fields_coeff * u * v),
       wf_ctx,
       integration_rule);

@@ -5,6 +5,9 @@
 #pragma once
 
 #include "gendil/prelude.hpp"
+#include "gendil/NumericalIntegration/integrationrule.hpp"
+#include "gendil/NumericalIntegration/faceintegrationrules.hpp"
+#include "gendil/Meshes/makefacequaddata.hpp"
 #include "gendil/Utilities/dependentfalse.hpp"
 #include "gendil/Utilities/staticmap.hpp"
 #include "gendil/FiniteElementMethod/MatrixFreeOperators/GenericOperator/Context/globalfacefieldbinding.hpp"

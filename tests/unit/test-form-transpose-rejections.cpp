@@ -53,7 +53,7 @@ void ConstructFacet()
       const auto space = MakeMixedFiniteElementSpace(partition, std::tuple{fe}, DGDirectSumNumbering{});
       const auto context = MakeWeakFormContext(MakeTrialField<"u">(space),
          MakeTestField<"v">(space), MakeIntegrationDomain<"mesh">(partition));
-      const auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context, rule);
+      const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context, rule);
       (void)op;
    }
    else
@@ -61,7 +61,7 @@ void ConstructFacet()
       const auto space = MakeFiniteElementSpace(mesh, fe);
       const auto context = MakeWeakFormContext(MakeTrialField<"u">(space),
          MakeTestField<"v">(space), MakeIntegrationDomain<"mesh">(mesh));
-      const auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context, rule);
+      const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context, rule);
       (void)op;
    }
 }
@@ -139,7 +139,7 @@ int main()
    // Deferred multiplication may dispatch as test-linear, but binding f to a
    // vector must still reject this integrand's required scalar result.
    const auto form = transpose(integrate(cells, -(2.5*(FiniteElementField<"f">{}*u))*v));
-   const auto op = MakeGenericOperator<SerialKernelConfiguration>(form, context,
+   const auto op = MakeWeakFormResidualOperator<SerialKernelConfiguration>(form, context,
       MakeIntegrationRule(IntegrationRuleNumPoints<2>{}));
    (void)op;
 #else

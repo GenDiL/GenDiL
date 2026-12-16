@@ -202,13 +202,13 @@ auto context = MakeWeakFormContext(
    MakeIntegrationDomain<"mesh">(mesh));
 
 auto op =
-   MakeGenericOperator<KernelPolicy>(
+   MakeWeakFormResidualOperator<KernelPolicy>(
       sipdg_form,
       context,
       integration_rule);
 
 auto matrix =
-   GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       sipdg_form,
       context,
       integration_rule);

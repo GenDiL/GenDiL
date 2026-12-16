@@ -84,7 +84,7 @@ bool TestElementBlockDiagonalFormats()
 
    using KernelPolicy = SerialKernelConfiguration;
    auto full_bsr =
-      GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
          full_form,
          context,
          integration_rule);
@@ -384,7 +384,7 @@ bool TestH1SGBSRElementBlockDiagonal()
    static_assert(
       std::is_same_v<decltype(element_matrix), decltype(direct_element_matrix)>);
    auto full_matrix =
-      GenericAssembly<MatrixAssemblyType::SGBSR, KernelPolicy>(
+      AssembleSparseMatrix<MatrixAssemblyType::SGBSR, KernelPolicy>(
          form,
          context,
          integration_rule,
@@ -509,7 +509,7 @@ bool TestRectangularElementBSR()
             context,
             integration_rule);
    auto generic =
-      MakeGenericOperator<SerialKernelConfiguration>(
+      MakeWeakFormResidualOperator<SerialKernelConfiguration>(
          form,
          context,
          integration_rule);
@@ -593,14 +593,14 @@ bool TestRectangularElementBSR()
          matrix,
          x,
          expected,
-         "Rectangular element BSR action disagrees with MakeGenericOperator.") &&
+         "Rectangular element BSR action disagrees with MakeWeakFormResidualOperator.") &&
       success;
    success =
       CheckAction(
          sparse_matrix,
          x,
          expected,
-         "Rectangular full BSR action disagrees with MakeGenericOperator.") &&
+         "Rectangular full BSR action disagrees with MakeWeakFormResidualOperator.") &&
       success;
 
    return success;
@@ -664,7 +664,7 @@ bool TestRectangularElementRawCOOCSRAndCSC()
             context,
             integration_rule);
    auto generic =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          form,
          context,
          integration_rule);

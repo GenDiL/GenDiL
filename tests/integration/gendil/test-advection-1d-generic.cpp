@@ -177,7 +177,7 @@ int TestAdvection1D()
    );
 
    auto generic_advection_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          advection_dg_wf,
          advection_wf_context,
          integration_rule
@@ -189,7 +189,7 @@ int TestAdvection1D()
    // Generic assembled BSR matrix
    // --------------------------------------------------------------------------
 
-   auto advection_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto advection_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       advection_dg_wf,
       advection_wf_context,
       integration_rule

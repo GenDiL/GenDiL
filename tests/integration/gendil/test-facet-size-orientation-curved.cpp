@@ -52,7 +52,7 @@ template<class Form, class Context, class Rule>
 Matrix Evaluate(const Form& form, const Context& context, const Rule& rule,
                 const Integer size)
 {
-   const auto op = MakeGenericOperator<KP>(form, context, rule);
+   const auto op = MakeWeakFormResidualOperator<KP>(form, context, rule);
    Matrix matrix(size * size);
    Vector x(size), y(size);
    for (Integer column = 0; column < size; ++column)

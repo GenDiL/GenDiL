@@ -4,9 +4,11 @@
 
 #include <gendil/gendil.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 using namespace std;
 using namespace gendil;
@@ -69,6 +71,49 @@ void PrintComparison(
              << " | abs L2 error = " << AbsoluteL2Error(a, b)
              << ", rel L2 error = " << RelativeL2Error(a, b)
              << "\n";
+}
+
+// Both execution paths use the same weak form, so agreement alone cannot
+// detect a wrong adjoint sign. Check the full matrix against its transpose.
+bool CheckBoundarySymmetry(const auto& matrix, const Integer size)
+{
+   std::vector<Real> columns(size * size);
+   Vector basis(size), action(size);
+   for (Integer j = 0; j < size; ++j)
+   {
+      Real* input = basis.WriteHostData();
+      std::fill_n(input, size, 0.0);
+      input[j] = 1.0;
+      matrix(basis, action);
+      std::copy_n(action.ReadHostData(), size, columns.data() + j * size);
+   }
+
+   Real norm_sq = 0.0;
+   Real skew_sq = 0.0;
+   for (Integer j = 0; j < size; ++j)
+   {
+      for (Integer i = 0; i < size; ++i)
+      {
+         const Real entry = columns[j * size + i];
+         const Real difference = entry - columns[i * size + j];
+         norm_sq += entry * entry;
+         skew_sq += difference * difference;
+      }
+   }
+   if (!std::isfinite(norm_sq) || norm_sq == 0.0)
+   {
+      std::cerr << "ERROR: Boundary SIPDG matrix has a nonfinite or zero norm.\n";
+      return false;
+   }
+
+   const Real relative_error = std::sqrt(skew_sq / norm_sq);
+   std::cout << "||A - A^T||_F / ||A||_F = " << relative_error << "\n";
+   if (!(relative_error <= 1e-11))
+   {
+      std::cerr << "ERROR: Boundary SIPDG matrix is not symmetric.\n";
+      return false;
+   }
+   return true;
 }
 
 template <Integer order>
@@ -147,7 +192,7 @@ int TestBoundarySIPDG()
 
    // Penalty parameters for Nitsche/SIPDG
    const Real tau_value = 10.0 * (order + 1) * (order + 1) / h;
-   const Real sigma = 1.0; // symmetric interior penalty
+   const Real sigma = -1.0; // Match the sign of the consistency term.
 
    auto tau = MakeCoefficient<"penalty">(
       [=] GENDIL_HOST_DEVICE () -> Real
@@ -176,7 +221,7 @@ int TestBoundarySIPDG()
    );
 
    auto generic_boundary_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          boundary_sipdg_wf,
          boundary_wf_context,
          int_rules
@@ -188,7 +233,7 @@ int TestBoundarySIPDG()
    // Generic assembled BSR matrix
    // --------------------------------------------------------------------------
 
-   auto boundary_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto boundary_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       boundary_sipdg_wf,
       boundary_wf_context,
       int_rules
@@ -210,13 +255,15 @@ int TestBoundarySIPDG()
    const Real err_generic_vs_assembled =
       RelativeL2Error(v_h_generic, v_h_matrix);
 
-   if (err_generic_vs_assembled > tol_generic_vs_assembled)
+   if (!(err_generic_vs_assembled <= tol_generic_vs_assembled))
    {
       std::cerr << "ERROR: generic vs assembled relative L2 error "
                 << err_generic_vs_assembled
                 << " exceeds tolerance " << tol_generic_vs_assembled << "\n";
       return 1;
    }
+
+   if (!CheckBoundarySymmetry(boundary_matrix, num_dofs)) { return 1; }
 
    std::cout << "PASS: Boundary SIPDG test for order " << order << "\n";
    return 0;

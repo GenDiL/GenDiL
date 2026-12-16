@@ -190,12 +190,12 @@ int TestTensorProductH1Diffusion4D()
          MakeIntegrationDomain< "mesh" >( product_mesh ) );
 
    auto matrix_free_operator =
-      MakeGenericOperator< KernelPolicy >(
+      MakeWeakFormResidualOperator< KernelPolicy >(
          weak_form,
          weak_form_context,
          integration_rule );
    auto coo_matrix =
-      GenericAssembly< MatrixAssemblyType::COO, KernelPolicy >(
+      AssembleSparseMatrix< MatrixAssemblyType::COO, KernelPolicy >(
          weak_form,
          weak_form_context,
          integration_rule );

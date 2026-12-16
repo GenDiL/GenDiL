@@ -141,7 +141,7 @@ int TestVectorGradGrad()
       MakeIntegrationDomain<"mesh1">(mesh));
 
    auto generic_vector_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          vector_weak_form,
          vector_weak_form_context,
          integration_rule);
@@ -156,7 +156,7 @@ int TestVectorGradGrad()
       MakeIntegrationDomain<"mesh1">(mesh));
 
    auto generic_scalar_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          scalar_weak_form,
          scalar_weak_form_context,
          integration_rule);
@@ -351,7 +351,7 @@ int TestVectorGradGrad_vdim2()
       MakeTrialField<"u">(vector_fe_space),
       MakeIntegrationDomain<"mesh1">(mesh));
    auto vector_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          vector_weak_form,
          vector_weak_form_context,
          integration_rule);
@@ -364,7 +364,7 @@ int TestVectorGradGrad_vdim2()
       MakeTrialField<"u">(scalar_fe_space),
       MakeIntegrationDomain<"mesh1">(mesh));
    auto scalar_operator =
-      MakeGenericOperator<KernelPolicy>(
+      MakeWeakFormResidualOperator<KernelPolicy>(
          scalar_weak_form,
          scalar_weak_form_context,
          integration_rule);

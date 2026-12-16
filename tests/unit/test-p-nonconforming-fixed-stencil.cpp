@@ -298,7 +298,7 @@ auto AssemblePartSGBSR(
    const auto context = MakeWeakFormContext(
       MakeTrialField< "u" >( space ),
       MakeIntegrationDomain< "domain" >( mesh ) );
-   return GenericAssembly<
+   return AssembleSparseMatrix<
       MatrixAssemblyType::SGBSR,
       SerialKernelConfiguration >(
          form,
@@ -472,19 +472,19 @@ bool TestQ1Q2Case()
       MakeIntegrationDomain< "domain" >( partition ) );
    const auto rule =
       MakeIntegrationRule( IntegrationRuleNumPoints< 4, 4 >{} );
-   const auto matrix_free = MakeGenericOperator< SerialKernelConfiguration >(
+   const auto matrix_free = MakeWeakFormResidualOperator< SerialKernelConfiguration >(
       cell_form, context, rule );
-   const auto raw = GenericAssembly<
+   const auto raw = AssembleSparseMatrix<
       MatrixAssemblyType::RawCOO,
       SerialKernelConfiguration >( cell_form, context, rule );
    const auto finalized = FinalizeRawCOOToCOOHost( raw );
-   const auto coo = GenericAssembly<
+   const auto coo = AssembleSparseMatrix<
       MatrixAssemblyType::COO,
       SerialKernelConfiguration >( cell_form, context, rule );
-   const auto csr = GenericAssembly<
+   const auto csr = AssembleSparseMatrix<
       MatrixAssemblyType::CSR,
       SerialKernelConfiguration >( cell_form, context, rule );
-   const auto csc = GenericAssembly<
+   const auto csc = AssembleSparseMatrix<
       MatrixAssemblyType::CSC,
       SerialKernelConfiguration >( cell_form, context, rule );
    const auto sgbsr_minus = AssemblePartSGBSR(
@@ -558,18 +558,18 @@ bool TestQ1Q2Case()
       const bool expect_zero,
       const char * label )
    {
-      const auto facet_raw = GenericAssembly<
+      const auto facet_raw = AssembleSparseMatrix<
          MatrixAssemblyType::RawCOO,
          SerialKernelConfiguration >( facet_form, context, rule );
       const auto facet_coo = FinalizeRawCOOToCOOHost( facet_raw );
-      const auto facet_csr = GenericAssembly<
+      const auto facet_csr = AssembleSparseMatrix<
          MatrixAssemblyType::CSR,
          SerialKernelConfiguration >( facet_form, context, rule );
-      const auto facet_csc = GenericAssembly<
+      const auto facet_csc = AssembleSparseMatrix<
          MatrixAssemblyType::CSC,
          SerialKernelConfiguration >( facet_form, context, rule );
       const auto facet_matrix_free =
-         MakeGenericOperator< SerialKernelConfiguration >(
+         MakeWeakFormResidualOperator< SerialKernelConfiguration >(
             facet_form, context, rule );
 
       bool facet_success = Check(

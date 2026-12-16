@@ -391,12 +391,12 @@ int main()
    
    using KernelPolicy = SerialKernelConfiguration;
    
-   auto mass_op = MakeGenericOperator<KernelPolicy>( mass_weak_form, mass_wf_context, integration_rule );
+   auto mass_op = MakeWeakFormResidualOperator<KernelPolicy>( mass_weak_form, mass_wf_context, integration_rule );
    
    mass_op(u_h, v_h);
 
    // Testing assembly
-   auto mass_bsr_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto mass_bsr_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       mass_weak_form,
       mass_wf_context,
       integration_rule
@@ -458,11 +458,11 @@ int main()
          Cartesian1DMesh,
          Cartesian1DMesh>::Check(mesh, advection_domain_mesh)));
    
-   auto advection_op = MakeGenericOperator<KernelPolicy>( advection_dg_wf, advection_wf_context, integration_rule );
+   auto advection_op = MakeWeakFormResidualOperator<KernelPolicy>( advection_dg_wf, advection_wf_context, integration_rule );
 
    advection_op(u_h, v_h);
 
-   auto advection_matrix = GenericAssembly<MatrixAssemblyType::BSR, KernelPolicy>(
+   auto advection_matrix = AssembleSparseMatrix<MatrixAssemblyType::BSR, KernelPolicy>(
       advection_dg_wf,
       advection_wf_context,
       integration_rule
